@@ -78,7 +78,7 @@ test('reduced motion requests a still and catalogue assets are real animated GIF
  assert.match(s.document.getElementById('kapi-gif-image').src,/sunglasses-still.png$/);
  const names=JSON.parse(s.run('JSON.stringify(["default",...shopItems.map(kapiGifName)])'));
  for(const name of names){
-  const bytes=readFileSync(new URL('../assets/kapi-actions/gifs/kapi-'+name+'.gif',import.meta.url));
+  const bytes=readFileSync(new URL('../assets/kapi-pencil/animations/kapi-'+name+'.gif',import.meta.url));
   assert.equal(bytes.subarray(0,6).toString(),'GIF89a');
   assert.ok(bytes.includes(Buffer.from('NETSCAPE2.0')));
  }
