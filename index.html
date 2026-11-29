@@ -770,11 +770,11 @@
         body.learning-focus .kapi-container > .kapi-gif-image { display:none; }
     </style>
     <link rel="stylesheet" href="kapi-theme.css?v=1">
-    <link rel="stylesheet" href="kapi-pencil.css?v=1">
+    <link rel="stylesheet" href="kapi-pencil.css?v=2">
     <script src="kapi-theme.js?v=2" defer></script>
 </head>
 <body class="kapi-welcome">
-    <header class="kapi-site-header"><span class="kapi-brand"><img src="assets/kapi-actions/gifs/kapi-default-still.png" alt="" width="48" height="48">Nhà Kapi</span><div id="kapi-header-wallet"></div></header>
+    <header class="kapi-site-header"><span class="kapi-brand"><img src="assets/kapi-pencil/logo-head.png" alt="" width="48" height="48">Nhà Kapi</span><div id="kapi-header-wallet"></div></header>
 
     <!-- WIDGET SHOP & LÁ (Được bọc chung để tự động ẩn/hiện thông minh) -->
     <div id="kapi-eco-widgets">
@@ -814,7 +814,7 @@
             <div id="kapi-head-item" class="kapi-head">👑</div>
             <div id="kapi-accessory" class="kapi-accessory" aria-hidden="true"></div>
             <div id="kapi-activity" class="kapi-activity-layer" aria-hidden="true"><span class="scene-prop"></span><span class="scene-fx"></span></div>
-            <img id="kapi-gif-image" class="kapi-gif-image" src="assets/kapi-actions/gifs/kapi-default-still.png" width="512" height="512" alt="Kapi vẫy chào">
+            <img id="kapi-gif-image" class="kapi-gif-image" src="assets/kapi-pencil/animations/kapi-default-still.png" width="512" height="512" alt="Kapi vẫy chào">
             <img src="capy.png" class="kapi-img" alt="Bé Kapi dễ thương">
         <div class="kapi-decor-grass">
                 <span class="decor-item">🌿</span>
@@ -1246,7 +1246,7 @@
             if (!kapi || !image) return;
             const item = previewItem || activeKapiItem();
             const name = kapiGifName(item);
-            const base = 'assets/kapi-actions/gifs/kapi-' + name;
+            const base = 'assets/kapi-pencil/animations/kapi-' + name;
             const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
             const url = base + (reduced ? '-still.png' : '.gif');
             const version = ++kapiGifLoadVersion;
