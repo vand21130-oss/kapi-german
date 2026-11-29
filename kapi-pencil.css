@@ -81,5 +81,46 @@ body::before,body::after{width:250px;height:250px;opacity:.8}
 body::before{width:250px!important;height:250px!important;background:url('assets/kapi-pencil/botanical-corner.png') left bottom/contain no-repeat!important}
 @media(max-width:760px){body::before{width:130px!important;height:130px!important}}
 body.learning-focus::before{width:140px!important;height:140px!important;opacity:.15!important}
-.btn-kapi{background-image:linear-gradient(#ffffffa8,#ffffffa8),url('assets/kapi-pencil/paper-grain.jpg');background-size:auto,700px;background-blend-mode:soft-light,multiply}
+
 .btn-kapi[onclick^="showKapiStory"]{background-color:#e6d7b5!important;color:#4f6032!important}
+
+/* Colored-pencil buttons: visible pigment, fine hatch and a second sketched edge.
+   Preserve each activity's background colour and answer-state semantics. */
+.btn-kapi {
+  position:relative;
+  font-weight:800;
+  border:2px solid #849060;
+  border-radius:17px 23px 16px 22px / 22px 16px 24px 17px;
+  background-image:repeating-linear-gradient(116deg,#65512512 0 1px,transparent 1px 4px),url('assets/kapi-pencil/paper-grain.jpg')!important;
+  background-size:auto,320px!important;
+  background-blend-mode:multiply!important;
+  box-shadow:1px 3px 0 #69744038,inset 0 0 0 2px #fffaf044!important;
+  color:#354326;
+}
+.btn-kapi::after {
+  content:'';position:absolute;inset:3px 4px 4px 3px;
+  border:1px solid currentColor;opacity:.22;
+  border-radius:20px 15px 21px 14px / 14px 22px 16px 21px;
+  pointer-events:none;
+}
+.btn-kapi:hover:not(:disabled){filter:brightness(1.035);box-shadow:1px 5px 0 #69744038!important}
+.btn-kapi:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 0 #69744038!important}
+.btn-kapi:focus-visible{outline:3px solid #435c30;outline-offset:4px}
+.btn-kapi:disabled{cursor:not-allowed;filter:grayscale(.35);opacity:.6}
+.btn-kapi.btn-green,.btn-kapi.btn-a1{background-color:#cbdca8}
+.btn-kapi.btn-a2{background-color:#bad6d9}
+.btn-kapi.btn-b1{background-color:#efda91}
+.btn-kapi.btn-b2{background-color:#edc39a}
+.btn-kapi.btn-home{background-color:#e3deca;border-color:#9b9279;color:#514d3e}
+.btn-kapi.btn-red{background-color:#e9bcb3;border-color:#ae796b}
+.btn-kapi.btn-lesson-1{background-color:#d4c3e4;border-color:#9480a6;color:#51405e}
+.btn-kapi[onclick="chooseLesson('Lesen')"]{background-color:#edbdcc!important;border-color:#b27b8e;color:#673e50!important}
+.btn-kapi.btn-lesson-3{background-color:#c8dba8;border-color:#879e63}
+.btn-kapi.btn-lesson-4{background-color:#eed09b;border-color:#b09a62}
+.btn-kapi.btn-lesson-5{background-color:#ead58d;border-color:#ac9659}
+.btn-kapi[onclick^="showKapiStory"]{background-color:#d9c39e!important;border-color:#ac8c60}
+/* Mascot animation stays unobstructed on every screen. */
+.kapi-bubble{display:none!important}
+@media(prefers-reduced-motion:reduce){.btn-kapi{transition:none}.btn-kapi:hover,.btn-kapi:active{transform:none}}
+.btn-kapi.btn-lesson-2{background-color:#bdd6d7;border-color:#7c9a9b;color:#345355}
+.btn-kapi[onclick="showTodayMission()"]{background-color:#5e793e!important;color:#fffbed!important;border-color:#4d6632!important}
