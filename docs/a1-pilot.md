@@ -9,3 +9,9 @@ Speaking audio is explicitly uploaded (max 3 MB) to existing `/api/transcribe`, 
 Both speaking and writing POST to existing `/api/check` with mode `a1_evaluate`, level `A1`, taskId, skill, answer. Existing Gemini/OpenRouter keys, fallback and access gate are reused. No client keys or new environment settings. Server validates task/skill/input and provider JSON; A1 rubric accepts understandable elementary communication, corrects real errors and does not apply B2 standards. Text is safely rendered. Failed requests retain drafts and do not mark completion; navigation cancels pending work.
 
 Validation: `npm test`; server provider calls are mocked. Real provider quality and authenticated production transcription need a preview smoke test with the project's existing environment variables. Do not claim pronunciation scoring or complete A1 coverage.
+
+## Lektion 1 reading chat
+
+`a1-chat.js` replaces the introductory reading quiz with an authored 10-turn conversation. Tea and coffee are both valid story branches; wrong choices show a Vietnamese explanation and keep the learner at the same turn. The transcript translation is available only after the ending. Progress and mistakes use `kapi.a1.chat.first-day.v1`; the existing activity ID and completion storage remain compatible. Restart resets the conversation but retains previously earned activity completion.
+
+There are no API calls in this reading activity. This does not add service-worker caching or promise that the website can be freshly opened without internet. Speaking and writing continue using the existing endpoints; Hören stays empty.
