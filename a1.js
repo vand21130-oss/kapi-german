@@ -22,11 +22,14 @@ function render(title,html,buttons) {
 }
 function home(){
  const next=activities.find(a=>!state[a.id]?.done)||activities[0];
- render('A1 · Buổi đầu ở lớp tiếng Đức',`<div class="a1-mission"><p>Một lời chào, một người bạn mới. Luyện những câu dùng được ngay.</p><h3>${esc(next.title)} · ${next.minutes} phút</h3><p>${activities.filter(a=>state[a.id]?.done).length}/${activities.length} hoạt động đã thử</p>${button('Bắt đầu','open',next.id)}</div>`,button('🎲 Hôm nay học gì?','open',next.id,'btn-mission')+['Hören','Lesen','Sprechen','Schreiben','Vokabeln'].map(s=>button(skillStyle[s][0],'skill',s)).join('')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button(skillStyle.Geschichten[0],'skill','Geschichten')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button('⬅️ Zurück','levels'));
+ const detail={Lesen:'Đọc hai lời giới thiệu và trả lời 2 câu hỏi.',Sprechen:'Giới thiệu tên, quê quán và hỏi lại bạn cùng lớp.',Schreiben:'Viết 2–3 câu chào hỏi và giới thiệu bản thân.',Vokabeln:'Ôn câu chào hỏi, giới thiệu bản thân và trả lời 2 câu hỏi.',Geschichten:'Đọc cuộc trò chuyện trước cửa lớp và trả lời 1 câu hỏi.'};
+ render('', '', button('🎲 Hôm nay học gì?','open',next.id,'btn-mission')+['Hören','Lesen','Sprechen','Schreiben','Vokabeln'].map(s=>button(skillStyle[s][0],'skill',s)).join('')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button(skillStyle.Geschichten[0],'skill','Geschichten')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button('⬅️ Zurück','levels'));
+ const icon=skillStyle[next.skill][0].split(' ')[0];
+ document.getElementById('message').innerHTML=renderTodayMissionCard({completed:false},{icon,name:next.skill==='Vokabeln'?'Wortschatz':next.skill,minutes:next.minutes,detail:detail[next.skill]});
 }
 function skill(name){
  const list=activities.filter(a=>a.skill===name);
- render(`A1 · ${name}`,list.length?list.map(a=>`<p>${button(`${esc(a.title)} · ${a.minutes} phút`,'open',a.id)}</p>`).join(''):'<p>🎧 Góc nghe đang để trống. Khi có audio, bài mới sẽ xuất hiện ở đây.</p>',button('⬅️ Kỹ năng A1','home'));
+ render(`A1 · ${name}`,list.length?'<p>Chủ đề: Buổi đầu ở lớp tiếng Đức</p>'+`<p>Đã làm ${list.filter(a=>state[a.id]?.done).length}/${list.length} bài trong phần này.</p>`+list.map(a=>`<p>${button(`${esc(a.title)} · ${a.minutes} phút`,'open',a.id)}</p>`).join(''):'<p>🎧 Góc nghe đang để trống. Khi có audio, bài mới sẽ xuất hiện ở đây.</p>',button('⬅️ Kỹ năng A1','home'));
 }
 function open(id){
  const a=activities.find(x=>x.id===id); if(!a)return;
