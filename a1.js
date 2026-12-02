@@ -5,7 +5,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let state={}; try { const x=JSON.parse(localStorage.getItem(key)); if(x&&typeof x==='object'&&!Array.isArray(x)) state=x; } catch {}
 let controller=null, generation=0, current=null;
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{const n=document.getElementById('a1-status');if(n)n.textContent='Trình duyệt không lưu được tiến độ; hãy giữ lại câu trả lời trước khi đóng trang.';}};
-const button=(label,action,value='')=>`<button class="btn-kapi" data-a1="${action}" data-value="${esc(value)}">${label}</button>`;
+const skillStyle={Hören:['🎧 Hören','btn-lesson-1'],Lesen:['📖 Lesen','btn-reading'],Sprechen:['🗣️ Sprechen','btn-lesson-2'],Schreiben:['✍️ Schreiben','btn-lesson-3'],Vokabeln:['📝 Vokabeln & Spiele','btn-lesson-5'],Geschichten:['📖 Geschichten','btn-stories']};
+const button=(label,action,value='',extra='')=>{
+ const skill=action==='skill'?value:activities.find(a=>a.id===value)?.skill;
+ const style=skillStyle[skill]?.[1]||(['home','levels'].includes(action)?'btn-home':'btn-green');
+ return `<button class="btn-kapi ${style} ${extra}" data-a1="${action}" data-value="${esc(value)}">${label}</button>`;
+};
+const translations=a=>`<details class="a1-translations"><summary>Xem bản dịch tiếng Việt</summary>${a.lines.map(([speaker,de,vi])=>`<p><strong>${esc(speaker?`${speaker}: `:'')}${esc(de)}</strong><br>${esc(vi)}</p>`).join('')}</details>`;
 function render(title,html,buttons) {
  controller?.abort(); controller=null; generation++; current=null;
  setLearningFocus(false); clearInterval(countdown);
@@ -16,7 +22,7 @@ function render(title,html,buttons) {
 }
 function home(){
  const next=activities.find(a=>!state[a.id]?.done)||activities[0];
- render('A1 · Buổi đầu ở lớp tiếng Đức',`<div class="a1-mission"><p>Một lời chào, một người bạn mới. Luyện những câu dùng được ngay.</p><h3>${esc(next.title)} · ${next.minutes} phút</h3><p>${activities.filter(a=>state[a.id]?.done).length}/${activities.length} hoạt động đã thử</p>${button('Bắt đầu','open',next.id)}</div>`,button('🎲 Hôm nay học gì?','open',next.id)+['Hören','Lesen','Sprechen','Schreiben','Vokabeln','Geschichten'].map(s=>button(s==='Vokabeln'?'📝 Vokabeln & Spiele':s,'skill',s)).join('')+button('⬅️ Zurück','levels'));
+ render('A1 · Buổi đầu ở lớp tiếng Đức',`<div class="a1-mission"><p>Một lời chào, một người bạn mới. Luyện những câu dùng được ngay.</p><h3>${esc(next.title)} · ${next.minutes} phút</h3><p>${activities.filter(a=>state[a.id]?.done).length}/${activities.length} hoạt động đã thử</p>${button('Bắt đầu','open',next.id)}</div>`,button('🎲 Hôm nay học gì?','open',next.id,'btn-mission')+['Hören','Lesen','Sprechen','Schreiben','Vokabeln'].map(s=>button(skillStyle[s][0],'skill',s)).join('')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button(skillStyle.Geschichten[0],'skill','Geschichten')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button('⬅️ Zurück','levels'));
 }
 function skill(name){
  const list=activities.filter(a=>a.skill===name);
@@ -24,15 +30,16 @@ function skill(name){
 }
 function open(id){
  const a=activities.find(x=>x.id===id); if(!a)return;
- const lines=a.lines.map(([speaker,de,vi])=>`<p class="a1-line"><strong>${esc(speaker?`${speaker}: `:'')}${esc(de)}</strong><br><span class="a1-vi">${esc(vi)}</span></p>`).join('');
+ const lines=a.lines.map(([speaker,de])=>`<p class="a1-line"><strong>${esc(speaker?`${speaker}: `:'')}${esc(de)}</strong></p>`).join('');
  let html=`<p>${esc(a.intro||'Đọc tình huống rồi thử trả lời nhé.')}</p>`;
  if(a.kind){
- html+=`<details><summary>Xem gợi ý A1</summary>${lines}</details><label for="a1-answer">${a.kind==='sprechen'?'Bản lời nói của cậu':'Câu trả lời của cậu'}</label><textarea id="a1-answer" maxlength="2400">${esc(state[id]?.draft||'')}</textarea>`;
+ html+=`<details><summary>Xem gợi ý A1</summary>${lines}${translations(a)}</details><label for="a1-answer">${a.kind==='sprechen'?'Bản lời nói của cậu':'Câu trả lời của cậu'}</label><textarea id="a1-answer" maxlength="2400">${esc(state[id]?.draft||'')}</textarea>`;
  if(a.kind==='sprechen')html+='<p class="a1-note">Chấm nội dung bản lời nói, chưa đánh giá phát âm. Có thể nhập tay hoặc gửi file ghi âm (tối đa 3 MB) để phiên âm.</p><input id="a1-audio" type="file" accept="audio/*">'+button('Phiên âm file ghi âm','transcribe');
  html+=button('Gửi Voi chấm A1','evaluate');
- }else html+=lines+`<form id="a1-quiz">${a.questions.map((q,i)=>`<fieldset><legend>${esc(q.prompt)}</legend>${q.options.map((o,j)=>`<label><input required type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join('<br>')}</fieldset>`).join('')}${button('Kiểm tra','quiz')}</form>`;
+ }else html+=lines+(a.skill==='Vokabeln'?translations(a):'')+`<form id="a1-quiz">${a.questions.map((q,i)=>`<fieldset><legend>${esc(q.prompt)}</legend>${q.options.map((o,j)=>`<label><input required type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join('<br>')}</fieldset>`).join('')}${button('Kiểm tra','quiz')}</form>`;
  html+='<p id="a1-status" role="status"></p><div id="a1-result" class="a1-feedback" aria-live="polite"></div>';
  render(a.title,html,button('⬅️ '+a.skill,'skill',a.skill)); current=a;
+ document.querySelector('.a1-panel').dataset.skill=a.skill;
 }
 function record(patch){state[current.id]={...state[current.id],...patch};save();}
 async function request(url,body){
@@ -68,7 +75,9 @@ document.addEventListener('click',e=>{
  if(action==='quiz'){
  const form=document.getElementById('a1-quiz');if(!form.reportValidity())return;
  const results=current.questions.map((q,i)=>({q,correct:Number(form.querySelector(`input[name="q${i}"]:checked`).value)===q.answer}));
- document.getElementById('a1-result').textContent=results.map(({q,correct})=>`${correct?'✅':'🌱'} ${q.prompt}\n${q.options[q.answer]} — ${q.why}`).join('\n\n');record({done:true,lastReviewed:new Date().toISOString()});
+ document.getElementById('a1-result').textContent=results.map(({q,correct})=>`${correct?'✅':'🌱'} ${q.prompt}\n${q.options[q.answer]} — ${q.why}`).join('\n\n');
+ if(current.skill!=='Vokabeln'&&!document.querySelector('.a1-translations'))document.getElementById('a1-result').insertAdjacentHTML('afterend',translations(current));
+ record({done:true,lastReviewed:new Date().toISOString()});
  }
  if(action==='evaluate'){
  const answer=document.getElementById('a1-answer').value.trim();if(!answer){document.getElementById('a1-status').textContent='Viết câu trả lời trước nhé.';return;}
