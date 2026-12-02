@@ -1,0 +1,83 @@
+(() => {
+'use strict';
+const key='kapi.a1.progress.v1', activities=window.KAPI_A1.activities;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state={}; try { const x=JSON.parse(localStorage.getItem(key)); if(x&&typeof x==='object'&&!Array.isArray(x)) state=x; } catch {}
+let controller=null, generation=0, current=null;
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{const n=document.getElementById('a1-status');if(n)n.textContent='Trình duyệt không lưu được tiến độ; hãy giữ lại câu trả lời trước khi đóng trang.';}};
+const button=(label,action,value='')=>`<button class="btn-kapi" data-a1="${action}" data-value="${esc(value)}">${label}</button>`;
+function render(title,html,buttons) {
+ controller?.abort(); controller=null; generation++; current=null;
+ setLearningFocus(false); clearInterval(countdown);
+ document.getElementById('timer').textContent='';
+ document.getElementById('feedback-area').style.display='none';
+ document.getElementById('message').innerHTML=`<section class="a1-panel"><h2>${esc(title)}</h2>${html}</section>`;
+ document.getElementById('buttons').innerHTML=buttons;
+}
+function home(){
+ const next=activities.find(a=>!state[a.id]?.done)||activities[0];
+ render('A1 · Buổi đầu ở lớp tiếng Đức',`<div class="a1-mission"><p>Một lời chào, một người bạn mới. Luyện những câu dùng được ngay.</p><h3>${esc(next.title)} · ${next.minutes} phút</h3><p>${activities.filter(a=>state[a.id]?.done).length}/${activities.length} hoạt động đã thử</p>${button('Bắt đầu','open',next.id)}</div>`,button('🎲 Hôm nay học gì?','open',next.id)+['Hören','Lesen','Sprechen','Schreiben','Vokabeln','Geschichten'].map(s=>button(s==='Vokabeln'?'📝 Vokabeln & Spiele':s,'skill',s)).join('')+button('⬅️ Zurück','levels'));
+}
+function skill(name){
+ const list=activities.filter(a=>a.skill===name);
+ render(`A1 · ${name}`,list.length?list.map(a=>`<p>${button(`${esc(a.title)} · ${a.minutes} phút`,'open',a.id)}</p>`).join(''):'<p>🎧 Góc nghe đang để trống. Khi có audio, bài mới sẽ xuất hiện ở đây.</p>',button('⬅️ Kỹ năng A1','home'));
+}
+function open(id){
+ const a=activities.find(x=>x.id===id); if(!a)return;
+ const lines=a.lines.map(([speaker,de,vi])=>`<p class="a1-line"><strong>${esc(speaker?`${speaker}: `:'')}${esc(de)}</strong><br><span class="a1-vi">${esc(vi)}</span></p>`).join('');
+ let html=`<p>${esc(a.intro||'Đọc tình huống rồi thử trả lời nhé.')}</p>`;
+ if(a.kind){
+ html+=`<details><summary>Xem gợi ý A1</summary>${lines}</details><label for="a1-answer">${a.kind==='sprechen'?'Bản lời nói của cậu':'Câu trả lời của cậu'}</label><textarea id="a1-answer" maxlength="2400">${esc(state[id]?.draft||'')}</textarea>`;
+ if(a.kind==='sprechen')html+='<p class="a1-note">Chấm nội dung bản lời nói, chưa đánh giá phát âm. Có thể nhập tay hoặc gửi file ghi âm (tối đa 3 MB) để phiên âm.</p><input id="a1-audio" type="file" accept="audio/*">'+button('Phiên âm file ghi âm','transcribe');
+ html+=button('Gửi Voi chấm A1','evaluate');
+ }else html+=lines+`<form id="a1-quiz">${a.questions.map((q,i)=>`<fieldset><legend>${esc(q.prompt)}</legend>${q.options.map((o,j)=>`<label><input required type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join('<br>')}</fieldset>`).join('')}${button('Kiểm tra','quiz')}</form>`;
+ html+='<p id="a1-status" role="status"></p><div id="a1-result" class="a1-feedback" aria-live="polite"></div>';
+ render(a.title,html,button('⬅️ '+a.skill,'skill',a.skill)); current=a;
+}
+function record(patch){state[current.id]={...state[current.id],...patch};save();}
+async function request(url,body){
+ const a=current, token=generation, ctl=new AbortController();controller=ctl;
+ const status=document.getElementById('a1-status'),area=document.getElementById('a1-answer');
+ status.textContent='Voi đang xem bài…';
+ document.querySelectorAll('[data-a1="evaluate"],[data-a1="transcribe"]').forEach(b=>b.disabled=true);area.disabled=true;
+ const timeout=setTimeout(()=>ctl.abort(),45000);
+ try{
+ const response=await fetch(url,{method:'POST',signal:ctl.signal,...(body instanceof FormData?{body}:{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
+ if(!response.ok)throw new Error(response.status===401?'Phiên đăng nhập đã hết. Đăng nhập lại rồi gửi bài nhé.':response.status===429?'Voi đang bận, thử lại sau một chút nhé.':'Chưa xử lý được bài. Câu trả lời vẫn được giữ lại; thử lại sau nhé.');
+ const data=await response.json();
+ if(token!==generation||current!==a||!area.isConnected)return;
+ if(url==='/api/transcribe'){
+ if(typeof data.text!=='string'||!data.text.trim())throw new Error('Không nhận được bản phiên âm. Cậu có thể nhập tay.');
+ area.value=data.text.slice(0,2400);record({draft:area.value}); status.textContent='Đọc và sửa bản phiên âm trước khi gửi Voi chấm nhé.';
+ }else{
+ const r=data.assessment;
+ if(!r||!['achieved','practice'].includes(r.verdict)||!['feedback','corrected','nextStep'].every(k=>typeof r[k]==='string')||!Array.isArray(r.issues)||!r.issues.every(x=>x&&['original','correction','why'].every(k=>typeof x[k]==='string')))throw new Error('Phiếu chấm chưa đầy đủ. Câu trả lời vẫn được giữ lại.');
+ document.getElementById('a1-result').textContent=[r.verdict==='achieved'?'✅ Đã truyền đạt được ý chính':'🌱 Luyện thêm một chút',r.feedback,'Câu gợi ý: '+r.corrected,...r.issues.map(x=>`${x.original} → ${x.correction}\n${x.why}`),'Thử tiếp: '+r.nextStep].join('\n\n');
+ record({done:true,assessment:r,lastReviewed:new Date().toISOString()}); status.textContent='Đã nhận phiếu chấm A1.';
+ }
+ }catch(e){if(token===generation&&current===a)status.textContent=e.name==='AbortError'?'Chờ hơi lâu rồi. Câu trả lời vẫn còn, cậu thử lại nhé.':e.message;}
+ finally{clearTimeout(timeout);if(token===generation&&current===a){controller=null;area.disabled=false;document.querySelectorAll('[data-a1="evaluate"],[data-a1="transcribe"]').forEach(b=>b.disabled=false);}}
+}
+document.addEventListener('input',e=>{if(e.target.id==='a1-answer'&&current)record({draft:e.target.value});});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a1]');if(!b)return;e.preventDefault();
+ const action=b.dataset.a1;
+ if(action==='home')return home();if(action==='skill')return skill(b.dataset.value);if(action==='open')return open(b.dataset.value);
+ if(action==='levels'){controller?.abort();generation++;current=null;return showLevels();}
+ if(!current||controller)return;
+ if(action==='quiz'){
+ const form=document.getElementById('a1-quiz');if(!form.reportValidity())return;
+ const results=current.questions.map((q,i)=>({q,correct:Number(form.querySelector(`input[name="q${i}"]:checked`).value)===q.answer}));
+ document.getElementById('a1-result').textContent=results.map(({q,correct})=>`${correct?'✅':'🌱'} ${q.prompt}\n${q.options[q.answer]} — ${q.why}`).join('\n\n');record({done:true,lastReviewed:new Date().toISOString()});
+ }
+ if(action==='evaluate'){
+ const answer=document.getElementById('a1-answer').value.trim();if(!answer){document.getElementById('a1-status').textContent='Viết câu trả lời trước nhé.';return;}
+ record({draft:answer});return request('/api/check',{mode:'a1_evaluate',level:'A1',taskId:current.id,skill:current.kind,answer});
+ }
+ if(action==='transcribe'){
+ const file=document.getElementById('a1-audio').files[0];if(!file||file.size>3*1024*1024||!file.type.startsWith('audio/')){document.getElementById('a1-status').textContent='Chọn một file audio không quá 3 MB nhé.';return;}
+ const body=new FormData();body.append('audio',file);return request('/api/transcribe',body);
+ }
+});
+window.KapiA1={home};
+})();

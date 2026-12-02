@@ -84,7 +84,8 @@ function showLevels() {
 }
 
 function chooseLevel(level) {
-    if (level === 'A1' || level === 'A2' || level === 'B1') {
+    if (level === 'A1') { currentLevel = level; window.KapiA1.home(); return; }
+    if (level === 'A2' || level === 'B1') {
         document.getElementById("message").innerHTML = `<b>🐹 Ôi, Kapi chưa gặm tới phần ${level} này, Vịt đợi nhé!</b>`;
         document.getElementById("buttons").innerHTML = `<button class="btn-kapi btn-home" onclick="showLevels()">⬅️ Quay lại chọn B2 đi!</button>`;
         return; 
@@ -95,6 +96,7 @@ function chooseLevel(level) {
 }
 
 function showLessons() {
+    if (currentLevel === "A1") { window.KapiA1.home(); return; }
     setLearningFocus(false);
     document.getElementById("feedback-area").style.display = "none";
     clearInterval(countdown);

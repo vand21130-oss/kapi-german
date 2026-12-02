@@ -1,0 +1,11 @@
+# A1 adult pilot: first day in German class
+
+Five small activities: Lesen, Sprechen, Schreiben, Vokabeln, Geschichten. Hören intentionally has no activity or generated audio. This is a pilot, not a complete A1 curriculum.
+
+Navigation enters through the existing level selector. Progress and drafts live only in `kapi.a1.progress.v1`; no B2/old vocabulary/fish migration. Activity content is in `a1-data.js`. Adding speaking/writing tasks requires matching server-owned task definitions in `lib/a1-assessment.cjs`.
+
+Speaking audio is explicitly uploaded (max 3 MB) to existing `/api/transcribe`, then the learner checks the editable transcript. Manual transcript works without transcription. Transcription still requires the existing Gemini key. The assessment evaluates text, not pronunciation.
+
+Both speaking and writing POST to existing `/api/check` with mode `a1_evaluate`, level `A1`, taskId, skill, answer. Existing Gemini/OpenRouter keys, fallback and access gate are reused. No client keys or new environment settings. Server validates task/skill/input and provider JSON; A1 rubric accepts understandable elementary communication, corrects real errors and does not apply B2 standards. Text is safely rendered. Failed requests retain drafts and do not mark completion; navigation cancels pending work.
+
+Validation: `npm test`; server provider calls are mocked. Real provider quality and authenticated production transcription need a preview smoke test with the project's existing environment variables. Do not claim pronunciation scoring or complete A1 coverage.
