@@ -82,7 +82,7 @@ body::before{width:250px!important;height:250px!important;background:url('assets
 @media(max-width:760px){body::before{width:130px!important;height:130px!important}}
 body.learning-focus::before{width:140px!important;height:140px!important;opacity:.15!important}
 
-.btn-kapi[onclick^="showKapiStory"]{background-color:#e6d7b5!important;color:#4f6032!important}
+.btn-kapi.btn-stories,.btn-kapi[onclick^="showKapiStory"]{background-color:#e6d7b5!important;color:#4f6032!important}
 
 /* Colored-pencil buttons: visible pigment, fine hatch and a second sketched edge.
    Preserve each activity's background colour and answer-state semantics. */
@@ -114,13 +114,13 @@ body.learning-focus::before{width:140px!important;height:140px!important;opacity
 .btn-kapi.btn-home{background-color:#e3deca;border-color:#9b9279;color:#514d3e}
 .btn-kapi.btn-red{background-color:#e9bcb3;border-color:#ae796b}
 .btn-kapi.btn-lesson-1{background-color:#d4c3e4;border-color:#9480a6;color:#51405e}
-.btn-kapi[onclick="chooseLesson('Lesen')"]{background-color:#edbdcc!important;border-color:#b27b8e;color:#673e50!important}
+.btn-kapi.btn-reading,.btn-kapi[onclick="chooseLesson('Lesen')"]{background-color:#edbdcc!important;border-color:#b27b8e;color:#673e50!important}
 .btn-kapi.btn-lesson-3{background-color:#c8dba8;border-color:#879e63}
 .btn-kapi.btn-lesson-4{background-color:#eed09b;border-color:#b09a62}
 .btn-kapi.btn-lesson-5{background-color:#ead58d;border-color:#ac9659}
-.btn-kapi[onclick^="showKapiStory"]{background-color:#d9c39e!important;border-color:#ac8c60}
+.btn-kapi.btn-stories,.btn-kapi[onclick^="showKapiStory"]{background-color:#d9c39e!important;border-color:#ac8c60}
 /* Mascot animation stays unobstructed on every screen. */
 .kapi-bubble{display:none!important}
 @media(prefers-reduced-motion:reduce){.btn-kapi{transition:none}.btn-kapi:hover,.btn-kapi:active{transform:none}}
 .btn-kapi.btn-lesson-2{background-color:#bdd6d7;border-color:#7c9a9b;color:#345355}
-.btn-kapi[onclick="showTodayMission()"]{background-color:#5e793e!important;color:#fffbed!important;border-color:#4d6632!important}
+.btn-kapi.btn-mission,.btn-kapi[onclick="showTodayMission()"]{background-color:#5e793e!important;color:#fffbed!important;border-color:#4d6632!important}
