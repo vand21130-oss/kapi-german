@@ -285,8 +285,7 @@ function getTodaySkill(mission = getTodayStudyMission()) {
     return TODAY_SKILLS.find(item => item.id === mission.skill) || TODAY_SKILLS[0];
 }
 
-function renderTodayMissionCard(mission) {
-    const skill = getTodaySkill(mission);
+function renderTodayMissionCard(mission, skill = getTodaySkill(mission)) {
     return `<div style="max-width:720px;margin:0 auto 18px;padding:18px 20px;border:3px solid ${mission.completed ? '#8bc34a' : '#b8cf83'};border-radius:22px;background:linear-gradient(145deg,#fbfff3,#fff7e7);box-shadow:0 9px 20px rgba(79,103,58,.13);">
         <div style="font-size:13px;font-weight:900;letter-spacing:1.2px;color:#778b55;">${mission.completed ? '✅ HỒ SƠ HÔM NAY ĐÃ HOÀN THÀNH' : '🐘 MR. EFA ĐÃ CHỌN HỒ SƠ HÔM NAY'}</div>
         <div style="font-size:28px;font-weight:900;color:#3f5d38;margin:6px 0;">${skill.icon} ${skill.name} · ${skill.minutes} phút</div>
