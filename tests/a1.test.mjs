@@ -7,8 +7,8 @@ const require=createRequire(import.meta.url);
 const assessment=require('../lib/a1-assessment.cjs');
 const handler=require('../api/check.js');
 const valid={verdict:'achieved',feedback:'Đủ ý.',corrected:'Ich heiße Linh.',nextStep:'Hỏi tên bạn.',issues:[]};
-function setup(){const a=app();Object.assign(a.sandbox,{AbortController,FormData});for(const f of ['a1-data.js','a1-chat.js','a1-cafe.js','a1-family.js','a1.js'])a.run(readFileSync(new URL('../'+f,import.meta.url),'utf8'));a.run("chooseLevel('A1')");a.snapshot=a.run('JSON.stringify(vokabelGruppen)');return a;}
-const click=(a,action,value)=>a.document.querySelector(`[data-a1="${action}"]${value?`[data-value="${value}"]`:''}`).click();
+function setup(random){const a=app();if(random!==undefined)a.run(`Math.random=()=>${random}`);Object.assign(a.sandbox,{AbortController,FormData});for(const f of ['a1-data.js','a1-chat.js','a1-cafe.js','a1-family.js','a1.js'])a.run(readFileSync(new URL('../'+f,import.meta.url),'utf8'));a.run("chooseLevel('A1')");a.snapshot=a.run('JSON.stringify(vokabelGruppen)');return a;}
+const click=(a,action,value)=>{let el=a.document.querySelector(`[data-a1="${action}"]${value?`[data-value="${value}"]`:''}`);if(!el&&action==='open'){const item=JSON.parse(a.run('JSON.stringify(KAPI_A1.activities)')).find(x=>x.id===value);a.document.querySelector(`[data-a1="skill"][data-value="${item.skill}"]`).click();el=a.document.querySelector(`[data-a1="open"][data-value="${value}"]`);}el.click();};
 const finishIntro=a=>{while(a.document.querySelector('[data-intro-next]'))a.document.querySelector('[data-intro-next]').click();a.document.querySelector('[data-intro-start]')?.click();};
 const body={mode:'a1_evaluate',level:'A1',taskId:'first-day-write',skill:'schreiben',answer:'Ich heiße Linh.'};
 async function invoke(payload){let status=200,result;const res={status(n){status=n;return this;},json(x){result=x;return this;},setHeader(){}};await handler({method:'POST',body:payload},res);return{status,result};}
@@ -217,4 +217,32 @@ test('Family local quizzes grade correct and incorrect choices; comic has a full
  assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))[id].done,true);
  if(skill==='Geschichten')assert.ok(a.document.querySelector('.a1-translations'));
  }
+});
+
+test('A1 mission button rerolls suggestions, avoids immediate repeats and starts displayed activity',()=>{
+ const a=setup();a.run('Math.random=()=>0');a.sandbox.fetch=()=>{throw new Error('No API for mission draw');};
+ const selected=()=>a.document.querySelector('.a1-mission-choice [data-a1="open"]').dataset.value;
+ let previous=selected();const saved=JSON.stringify([...a.data]);
+ for(let i=0;i<6;i++){click(a,'random');assert.notEqual(selected(),previous);previous=selected();}
+ assert.equal(JSON.stringify([...a.data]),saved);
+ const id=selected();const item=JSON.parse(a.run('JSON.stringify(KAPI_A1.activities)')).find(x=>x.id===id);
+ assert.match(a.document.querySelector('.a1-mission-choice').textContent,new RegExp(item.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+ a.document.querySelector('.a1-mission-choice [data-a1="open"]').click();assert.match(a.document.querySelector('.a1-panel h2').textContent,new RegExp(item.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+});
+test('All active activities can be randomly recommended and navigation preserves the chosen card',()=>{
+ const seen=new Set(['first-day-read']);for(let n=0;n<14;n++){
+ const a=setup(0);a.run(`Math.random=()=>${(n+0.5)/14}`);
+ click(a,'random');seen.add(a.document.querySelector('.a1-mission-choice [data-a1="open"]').dataset.value);
+ const selected=a.document.querySelector('.a1-mission-choice [data-a1="open"]').dataset.value;click(a,'skill','Hören');click(a,'home');assert.equal(a.document.querySelector('.a1-mission-choice [data-a1="open"]').dataset.value,selected);
+ }assert.equal(seen.size,15);
+});
+test('Mission prioritizes unfinished work and falls back to review after completion',()=>{
+ const a=setup();a.run('Math.random=()=>0');
+ // Complete all authored tasks through the same runtime storage before reloading the A1 controller.
+ a.run(`localStorage.setItem('kapi.a1.progress.v1',JSON.stringify(Object.fromEntries(KAPI_A1.activities.map(x=>[x.id,{done:x.id!=='family-story'}]))))`);
+ a.run(readFileSync(new URL('../a1.js',import.meta.url),'utf8'));a.run('KapiA1.home()');
+ assert.equal(a.document.querySelector('.a1-mission-choice [data-a1="open"]').dataset.value,'family-story');
+ a.run(`localStorage.setItem('kapi.a1.progress.v1',JSON.stringify(Object.fromEntries(KAPI_A1.activities.map(x=>[x.id,{done:true}]))))`);
+ a.run(readFileSync(new URL('../a1.js',import.meta.url),'utf8'));a.run('KapiA1.home()');
+ assert.ok(a.document.querySelector('.a1-mission-choice [data-a1="open"]'));
 });
