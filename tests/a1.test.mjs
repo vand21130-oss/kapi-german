@@ -9,6 +9,7 @@ const handler=require('../api/check.js');
 const valid={verdict:'achieved',feedback:'Đủ ý.',corrected:'Ich heiße Linh.',nextStep:'Hỏi tên bạn.',issues:[]};
 function setup(){const a=app();Object.assign(a.sandbox,{AbortController,FormData});for(const f of ['a1-data.js','a1-chat.js','a1.js'])a.run(readFileSync(new URL('../'+f,import.meta.url),'utf8'));a.run("chooseLevel('A1')");a.snapshot=a.run('JSON.stringify(vokabelGruppen)');return a;}
 const click=(a,action,value)=>a.document.querySelector(`[data-a1="${action}"]${value?`[data-value="${value}"]`:''}`).click();
+const finishIntro=a=>{while(a.document.querySelector('[data-intro-next]'))a.document.querySelector('[data-intro-next]').click();a.document.querySelector('[data-intro-start]')?.click();};
 const body={mode:'a1_evaluate',level:'A1',taskId:'first-day-write',skill:'schreiben',answer:'Ich heiße Linh.'};
 async function invoke(payload){let status=200,result;const res={status(n){status=n;return this;},json(x){result=x;return this;},setHeader(){}};await handler({method:'POST',body:payload},res);return{status,result};}
 test('A1 validates task and skill on server, constrains feedback, uses A1 rubric',()=>{assert.throws(()=>assessment.prepare({...body,skill:'sprechen'}));assert.throws(()=>assessment.prepare({...body,answer:' '}));assert.throws(()=>assessment.prepare({...body,level:'B2'}));assert.match(assessment.prepare(body),/Không dùng thang thi B2/);assert.deepEqual(assessment.validate(valid),valid);assert.throws(()=>assessment.validate({verdict:'achieved'}));});
@@ -24,7 +25,7 @@ test('A1 server reuses Gemini, falls back to OpenRouter, and leaves B2 HTML resp
  }finally{global.fetch=before.fetch;for(const [name,value]of [['GEMINI_API_KEY',before.g],['OPENROUTER_API_KEY',before.o]]){if(value===undefined)delete process.env[name];else process.env[name]=value;}}
 });
 test('A1 pilot has 5 unique activities, Hören empty, B2 remains accessible',()=>{const a=setup();assert.equal(a.run('KAPI_A1.activities.length'),5);assert.equal(a.run('new Set(KAPI_A1.activities.map(a=>a.id)).size'),5);click(a,'skill','Hören');assert.match(a.document.getElementById('message').textContent,/đang để trống/);assert.equal(a.document.querySelectorAll('.a1-panel audio').length,0);a.run("chooseLevel('B2')");assert.match(a.document.getElementById('buttons').innerHTML,/chooseLesson/);});
-test('A1 client sends scoped request, escapes output, saves draft and progress separately',async()=>{const a=setup();let sent;a.sandbox.fetch=async(url,opts)=>{sent={url,body:JSON.parse(opts.body)};return{ok:true,json:async()=>({assessment:{...valid,feedback:'<img src=x onerror=alert(1)>'}})}};click(a,'open','first-day-read');click(a,'skill','Lesen');a.run('KapiA1.home()');click(a,'skill','Schreiben');click(a,'open','first-day-write');a.document.getElementById('a1-answer').value='Ich heiße Linh.';click(a,'evaluate');await a.flush();assert.equal(sent.url,'/api/check');assert.deepEqual(sent.body,body);assert.equal(a.document.querySelectorAll('#a1-result img').length,0);assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-write'].done,true);assert.equal(a.run('JSON.stringify(vokabelGruppen)'),a.snapshot);});
+test('A1 client sends scoped request, escapes output, saves draft and progress separately',async()=>{const a=setup();let sent;a.sandbox.fetch=async(url,opts)=>{sent={url,body:JSON.parse(opts.body)};return{ok:true,json:async()=>({assessment:{...valid,feedback:'<img src=x onerror=alert(1)>'}})}};click(a,'open','first-day-read');finishIntro(a);click(a,'skill','Lesen');a.run('KapiA1.home()');click(a,'skill','Schreiben');click(a,'open','first-day-write');a.document.getElementById('a1-answer').value='Ich heiße Linh.';click(a,'evaluate');await a.flush();assert.equal(sent.url,'/api/check');assert.deepEqual(sent.body,body);assert.equal(a.document.querySelectorAll('#a1-result img').length,0);assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-write'].done,true);assert.equal(a.run('JSON.stringify(vokabelGruppen)'),a.snapshot);});
 test('A1 failed request preserves draft without completion; late response cannot finish another page',async()=>{const a=setup();click(a,'skill','Schreiben');click(a,'open','first-day-write');a.sandbox.fetch=async()=>({ok:false,status:401});a.document.getElementById('a1-answer').value='Hallo!';click(a,'evaluate');await a.flush();let saved=JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-write'];assert.equal(saved.draft,'Hallo!');assert.equal(saved.done,undefined);assert.match(a.document.getElementById('a1-status').textContent,/đăng nhập/);let finish;a.sandbox.fetch=()=>new Promise(r=>finish=r);click(a,'evaluate');click(a,'skill','Schreiben');finish({ok:true,json:async()=>({assessment:valid})});await a.flush();assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-write'].done,undefined);});
 test('Sprechen uploads audio to existing transcribe endpoint and requires separate assessment',async()=>{const a=setup();click(a,'skill','Sprechen');click(a,'open','first-day-speak');let sent;a.sandbox.fetch=async(url,opts)=>{sent={url,body:opts.body};return{ok:true,json:async()=>({text:'Hallo! Ich heiße Linh.'})};};Object.defineProperty(a.document.getElementById('a1-audio'),'files',{value:[new File(['audio fixture'],'voice.webm',{type:'audio/webm'})]});click(a,'transcribe');await a.flush();assert.equal(sent.url,'/api/transcribe');assert.equal(sent.body.get('audio').name,'voice.webm');assert.equal(a.document.getElementById('a1-answer').value,'Hallo! Ich heiße Linh.');assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-speak'].done,undefined);});
 test('Reading keeps translations out of the exercise and reveals an optional translation after checking',()=>{
@@ -38,10 +39,10 @@ test('Reading keeps translations out of the exercise and reveals an optional tra
 });
 test('Chat reading saves errors and position, branches by preference, completes without API',()=>{
  for(const drink of [0,1]){
- const a=setup();a.sandbox.fetch=()=>{throw new Error('Chat must not call an API');};click(a,'open','first-day-read');
+ const a=setup();a.sandbox.fetch=()=>{throw new Error('Chat must not call an API');};click(a,'open','first-day-read');finishIntro(a);
  const choose=i=>a.document.querySelector(`[data-chat-choice="${i}"]`).click();
  choose(1);assert.match(a.document.querySelector('.a1-chat-note').textContent,/hỏi tên/);assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,'name');
- choose(0);click(a,'skill','Lesen');click(a,'open','first-day-read');assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,'origin');
+ choose(0);click(a,'skill','Lesen');click(a,'open','first-day-read');finishIntro(a);assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,'origin');
  for(const i of [1,0,2,drink])choose(i);
  assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,drink===0?'tea':'coffee');
  choose(drink===0?1:0);for(const i of [1,0,2,0])choose(i);
@@ -53,10 +54,10 @@ test('Chat reading saves errors and position, branches by preference, completes 
  }
 });
 test('Malformed chat storage safely starts at the first valid turn',()=>{
- const a=setup();a.data.set('kapi.a1.chat.first-day.v1',JSON.stringify({turns:[null],errors:[null]}));click(a,'open','first-day-read');assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,'name');
+ const a=setup();a.data.set('kapi.a1.chat.first-day.v1',JSON.stringify({turns:[null],errors:[null]}));click(a,'open','first-day-read');finishIntro(a);assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,'name');
 });
 test('Reading recap reveals meanings on demand, keeps review optional and saves answers without API',()=>{
- const a=setup();a.sandbox.fetch=()=>{throw new Error('No API for recap');};click(a,'open','first-day-read');
+ const a=setup();a.sandbox.fetch=()=>{throw new Error('No API for recap');};click(a,'open','first-day-read');finishIntro(a);
  assert.equal(a.document.querySelector('.a1-recap'),null);
  for(const i of [0,1,0,2,0,1,1,0,2,0])a.document.querySelector(`[data-chat-choice="${i}"]`).click();
  assert.equal(a.document.querySelectorAll('.a1-recap-word').length,5);
@@ -66,8 +67,28 @@ test('Reading recap reveals meanings on demand, keeps review optional and saves 
  answer(0,0);assert.match(a.document.querySelector('.a1-recap').textContent,/Chưa đúng/);
  answer(0,1);assert.equal(a.document.querySelector('[data-recap-question="0"]').disabled,true);
  a.document.querySelector('[data-chat-done]').click();assert.equal(a.document.querySelector('.a1-phone'),null);
- click(a,'open','first-day-read');assert.equal(a.document.querySelector('[data-recap-question="0"]').disabled,true);
+ click(a,'open','first-day-read');finishIntro(a);assert.equal(a.document.querySelector('[data-recap-question="0"]').disabled,true);
  answer(1,2);assert.equal(JSON.parse(a.data.get('kapi.a1.chat.first-day.v1')).recap[1],2);
  assert.equal(a.run('JSON.stringify(vokabelGruppen)'),a.snapshot);
  a.document.querySelector('[data-chat-restart]').click();assert.deepEqual(JSON.parse(a.data.get('kapi.a1.chat.first-day.v1')).recap,[]);
+});
+test('Introduction precedes new chat, resumes cards, and reference returns without changing progress',()=>{
+ const a=setup();a.sandbox.fetch=()=>{throw new Error('No API for introduction');};click(a,'open','first-day-read');
+ assert.ok(a.document.querySelector('.a1-intro'));assert.equal(a.document.querySelector('[data-chat-choice]'),null);
+ assert.equal(a.document.querySelector('[data-intro-prev]').disabled,true);
+ a.document.querySelector('[data-intro-next]').click();assert.match(a.document.querySelector('.a1-intro-card').textContent,/Woher/);
+ click(a,'skill','Lesen');click(a,'open','first-day-read');assert.match(a.document.querySelector('.a1-intro-count').textContent,/2\/6/);
+ a.document.querySelector('[data-intro-prev]').click();assert.match(a.document.querySelector('.a1-intro-count').textContent,/1\/6/);
+ assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1')||'{}')['first-day-read']?.done,undefined);
+ finishIntro(a);assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,'name');
+ a.document.querySelector('[data-chat-choice="0"]').click();
+ const saved=a.data.get('kapi.a1.chat.first-day.v1');
+ a.document.querySelector('[data-intro-review]').click();a.document.querySelector('[data-intro-next]').click();
+ a.document.querySelector('[data-intro-return]').click();assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,'origin');assert.equal(a.data.get('kapi.a1.chat.first-day.v1'),saved);
+ const legacy=JSON.parse(saved);delete legacy.introDone;delete legacy.introStep;a.data.set('kapi.a1.chat.first-day.v1',JSON.stringify(legacy));
+ click(a,'skill','Lesen');click(a,'open','first-day-read');assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,'origin');
+});
+test('Invalid introduction state is clamped and does not bypass preparation',()=>{
+ const a=setup();a.data.set('kapi.a1.chat.first-day.v1',JSON.stringify({introStep:-9,introDone:'true'}));click(a,'open','first-day-read');
+ assert.match(a.document.querySelector('.a1-intro-count').textContent,/1\/6/);assert.equal(a.document.querySelector('[data-chat-choice]'),null);
 });
