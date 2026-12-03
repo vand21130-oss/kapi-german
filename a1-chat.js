@@ -31,8 +31,9 @@ const recapQuestions=[
 ];
 const recapWords=[['ein bisschen Deutsch','một chút tiếng Đức'],['der Deutschkurs','lớp tiếng Đức'],['sich treffen','gặp nhau'],['das Heft','quyển vở'],['der Stift','cây bút']];
 const KEY='kapi.a1.chat.first-day.v1';
-function restored(){let saved;try{saved=JSON.parse(localStorage.getItem(KEY));}catch{}const state={node:'name',turns:[],errors:[]};
- for(const t of (Array.isArray(saved?.turns)?saved.turns:[]).slice(0,10)){
+const firstLesson={nodes,introCards,recapQuestions,recapWords,KEY,start:'name',turnCount:10,title:'Lektion 1 · Làm quen với Kapi',subtitle:'Lektion 1 · Hallo! Das bin ich.',goal:'Sau bài này, cậu có thể giới thiệu tên, quê quán, nơi ở và hiểu một lời hẹn đơn giản.',ending:'🌿 Hẹn gặp ở lớp!',patterns:['Ich heiße …','Ich komme aus …','Ich wohne in …'],branches:[['tea','🍵 Hẹn ở quán trà'],['coffee','☕ Hẹn ở quán cà phê']]};
+function restored({nodes,introCards,recapQuestions,KEY,start,turnCount}){let saved;try{saved=JSON.parse(localStorage.getItem(KEY));}catch{}const state={node:start,turns:[],errors:[]};
+ for(const t of (Array.isArray(saved?.turns)?saved.turns:[]).slice(0,turnCount)){
  const node=nodes[state.node],choice=node?.choices[t?.choice];if(t?.node!==state.node||!choice?.next)break;
  state.turns.push({node:state.node,choice:t.choice});state.node=choice.next;
  }
@@ -42,19 +43,22 @@ function restored(){let saved;try{saved=JSON.parse(localStorage.getItem(KEY));}c
  state.errors=(Array.isArray(saved?.errors)?saved.errors:[]).filter(e=>nodes[e?.node]?.choices[e?.choice]?.note).slice(-50);
  return state;
 }
-function mount(root,onComplete,onExit=()=>{}){
- let state=restored(),notice='',storageNotice='',reviewing=false,reviewStep=0;
+function mount(root,onComplete,onExit=()=>{},lessonId='first-day-read'){
+ const lesson=lessonId==='first-day-read'?firstLesson:window.KAPI_A1_CHATS?.[lessonId];
+ if(!lesson)throw new Error('Missing A1 reading lesson');
+ const {nodes,introCards,recapQuestions,recapWords,KEY,start,turnCount,title,subtitle,goal,ending,patterns,branches,menu}=lesson;
+ let state=restored(lesson),notice='',storageNotice='',reviewing=false,reviewStep=0,reviewPractice=false;
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));storageNotice='';}catch{storageNotice='Trình duyệt chưa lưu được. Giữ trang này mở để tiếp tục nhé.';}};
  const bubble=(who,text)=>`<div class="a1-chat-row ${who==='Lumi'?'out':'in'}"><span class="a1-chat-avatar" aria-label="${who==='Lumi'?'Rái Lumi':'Kapi'}">${who==='Lumi'?'🦦':'<img src="assets/kapi-pencil/logo-head.png" alt="">'}</span><div><small>${who}</small><p lang="de">${esc(text)}</p></div></div>`;
- const lessonSteps=active=>`<ol class="a1-lesson-steps" aria-label="Các bước của bài học">${['Giới thiệu','Thực hành','Chốt bài'].map((label,i)=>`<li ${i===active?'aria-current="step"':''}>${i+1}. ${label}</li>`).join('')}</ol>`;
+ const lessonSteps=active=>`<ol class="a1-lesson-steps" aria-label="Các bước của bài học">${['Giới thiệu','Thực hành','Chốt bài'].map((label,i)=>`<li><button type="button" data-lesson-stage="${i}" ${i===active?'aria-current="step"':''} ${i===1&&!state.introDone?'disabled title="Đọc các thẻ giới thiệu trước nhé"':i===2&&state.node!=='end'?'disabled title="Hoàn thành đoạn chat để mở chốt bài"':''}>${i+1}. ${label}</button></li>`).join('')}</ol>`;
  function drawIntro(){
  const step=reviewing?reviewStep:state.introStep,card=introCards[step];
- root.innerHTML=`<section class="a1-intro" aria-labelledby="a1-intro-title">${lessonSteps(0)}<p class="a1-intro-eyebrow">Lektion 1 · Làm quen với Kapi</p><h3 id="a1-intro-title" tabindex="-1">${reviewing?'Xem lại câu mẫu':'Hôm nay mình học gì?'}</h3><p>Sau bài này, cậu có thể giới thiệu tên, quê quán, nơi ở và hiểu một lời hẹn đơn giản.</p><article class="a1-intro-card" data-tone="${step%3}"><p class="a1-intro-count">Thẻ ${step+1}/${introCards.length}</p><h4>${card.icon} ${esc(card.title)}</h4><dl>${card.pairs.map(([de,vi])=>`<dt lang="de">${esc(de)}</dt><dd>${esc(vi)}</dd>`).join('')}</dl><p class="a1-intro-note">${esc(card.note)}</p></article><nav class="a1-intro-actions" aria-label="Chuyển thẻ"><button type="button" class="btn-kapi" data-intro-prev ${step===0?'disabled':''}>Thẻ trước</button>${step<introCards.length-1?'<button type="button" class="btn-kapi btn-reading" data-intro-next>Tiếp tục</button>':`<button type="button" class="btn-kapi btn-writing" data-intro-start>${reviewing?'Trở lại bài':'Mở tin nhắn của Kapi'}</button>`}</nav>${reviewing?'<button type="button" class="btn-kapi btn-reading" data-intro-return>Trở lại bài đang làm</button>':''}<p role="status">${esc(storageNotice)}</p></section>`;
+ root.innerHTML=`<section class="a1-intro" aria-labelledby="a1-intro-title">${lessonSteps(0)}<p class="a1-intro-eyebrow">${esc(title)}</p><h3 id="a1-intro-title" tabindex="-1">${reviewing?'Xem lại câu mẫu':'Hôm nay mình học gì?'}</h3><p>${esc(goal)}</p><article class="a1-intro-card" data-tone="${step%3}"><p class="a1-intro-count">Thẻ ${step+1}/${introCards.length}</p><h4>${card.icon} ${esc(card.title)}</h4><dl>${card.pairs.map(([de,vi])=>`<dt lang="de">${esc(de)}</dt><dd>${esc(vi)}</dd>`).join('')}</dl><p class="a1-intro-note">${esc(card.note)}</p></article><nav class="a1-intro-actions" aria-label="Chuyển thẻ"><button type="button" class="btn-kapi" data-intro-prev ${step===0?'disabled':''}>Thẻ trước</button>${step<introCards.length-1?'<button type="button" class="btn-kapi btn-reading" data-intro-next>Tiếp tục</button>':`<button type="button" class="btn-kapi btn-writing" data-intro-start>${reviewing?'Trở lại bài':'Mở tin nhắn của Kapi'}</button>`}</nav>${reviewing?'<button type="button" class="btn-kapi btn-reading" data-intro-return>Trở lại bài đang làm</button>':''}<p role="status">${esc(storageNotice)}</p></section>`;
  }
  function recap(){
  const mistakes=[...new Set(state.errors.map(e=>e.node+':'+e.choice))];
  return `<section class="a1-recap" aria-labelledby="a1-recap-title"><h3 id="a1-recap-title" tabindex="-1">Hôm nay mình mang về được gì? 🌿</h3>
- <div class="a1-recap-block"><h4>💬 3 câu dùng được ngay</h4><ul lang="de"><li>Ich heiße …</li><li>Ich komme aus …</li><li>Ich wohne in …</li></ul></div>
+ <div class="a1-recap-block"><h4>💬 3 câu dùng được ngay</h4><ul lang="de">${patterns.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>
  <div class="a1-recap-block"><h4>🐟 Từ đáng nhớ</h4><p class="a1-recap-hint">Chạm vào từng cụm để xem nghĩa.</p>${recapWords.map(([de,vi])=>`<details class="a1-recap-word"><summary lang="de">${esc(de)}</summary><p>${esc(vi)}</p></details>`).join('')}</div>
  ${mistakes.length?`<div class="a1-recap-block a1-recap-mistakes"><h4>🩹 Chỗ mình vừa nhầm</h4>${mistakes.map(k=>{const [n,c]=k.split(':');return `<p>${esc(nodes[n].choices[c].note)}</p>`;}).join('')}</div>`:''}
  <div class="a1-recap-block"><h4>🎯 Thử nhớ một chút</h4><p class="a1-recap-hint">Hai câu ôn thêm, không bắt buộc.</p>${recapQuestions.map((q,i)=>{
@@ -65,11 +69,21 @@ function mount(root,onComplete,onExit=()=>{}){
  function draw(){
  if(!state.introDone||reviewing){drawIntro();return;}
  const history=state.turns.map(t=>bubble('Kapi',nodes[t.node].de)+bubble('Lumi',nodes[t.node].choices[t.choice].text)).join('');
- const finished=state.node==='end', node=nodes[state.node];
- root.innerHTML=`${lessonSteps(finished?2:1)}<div class="a1-chat-reference"><button type="button" class="btn-kapi btn-reading" data-intro-review>Xem lại câu mẫu</button></div><div class="a1-phone"><header class="a1-phone-top"><span class="a1-chat-avatar"><img src="assets/kapi-pencil/logo-head.png" alt="Kapi"></span><div><strong>Kapi & Lumi</strong><small>Lektion 1 · Hallo! Das bin ich.</small></div><span aria-hidden="true">✦</span></header><p class="a1-chat-guide">Cậu là Rái Lumi. Đọc tin của Kapi rồi chọn câu trả lời. Có lúc nhiều lựa chọn đều đúng!</p><div class="a1-chat-log" tabindex="0" aria-label="Cuộc trò chuyện">${history}${finished?'':bubble('Kapi',node.de)}</div><div class="a1-chat-controls">${finished?`<h3>🌿 Hẹn gặp ở lớp!</h3><p>Cậu đã hoàn thành 10 lượt nhắn tin.</p><p>Nhánh đã chọn: ${state.turns.some(t=>t.node==='tea')?'🍵 Hẹn ở quán trà':'☕ Hẹn ở quán cà phê'}.</p>${recap()}<details><summary>Xem lại hội thoại và bản dịch</summary>${state.turns.map(t=>`<p><b>Kapi:</b> ${esc(nodes[t.node].de)}<br>${esc(nodes[t.node].vi)}</p><p><b>Lumi:</b> ${esc(nodes[t.node].choices[t.choice].text)}<br>${esc(nodes[t.node].choices[t.choice].vi)}</p>`).join('')}</details>`:`<p class="a1-chat-step">Lượt ${state.turns.length+1}/10 · Chọn lời nhắn của Lumi</p><div class="a1-chat-options">${node.choices.map((c,i)=>`<button type="button" data-chat-choice="${i}" data-chat-node="${state.node}" lang="de">${esc(c.text)}</button>`).join('')}</div><p class="a1-chat-note" role="status">${esc(notice)}</p>`}<p role="status">${esc(storageNotice)}</p></div></div>`;
+ const finished=state.node==='end',showRecap=finished&&!reviewPractice,node=nodes[state.node];
+ root.innerHTML=`${lessonSteps(showRecap?2:1)}<div class="a1-chat-reference"><button type="button" class="btn-kapi btn-reading" data-intro-review>Xem lại câu mẫu</button></div><div class="a1-phone"><header class="a1-phone-top"><span class="a1-chat-avatar"><img src="assets/kapi-pencil/logo-head.png" alt="Kapi"></span><div><strong>Kapi & Lumi</strong><small>${esc(subtitle)}</small></div><span aria-hidden="true">✦</span></header><p class="a1-chat-guide">Cậu là Rái Lumi. Đọc tin của Kapi rồi chọn câu trả lời. Có lúc nhiều lựa chọn đều đúng!</p>${menu?`<details class="a1-cafe-menu" open><summary lang="de">${esc(menu.title)}</summary><p lang="de">${esc(menu.info)}</p><table lang="de"><caption>Speisekarte</caption><thead><tr><th scope="col">Getränke & Kuchen</th><th scope="col">Preis</th></tr></thead><tbody>${menu.items.map(([item,price])=>`<tr><th scope="row">${esc(item)}</th><td>${esc(price)}</td></tr>`).join('')}</tbody></table><p lang="de">${esc(menu.note)}</p></details>`:''}<div class="a1-chat-log" tabindex="0" aria-label="Cuộc trò chuyện">${history}${finished?'':bubble('Kapi',node.de)}</div><div class="a1-chat-controls">${finished&&reviewPractice?'<p>Cậu đã hoàn thành đoạn chat. Có thể đọc lại tin nhắn ở trên.</p><button type="button" class="btn-kapi btn-reading" data-lesson-stage="2">Xem chốt bài</button>':showRecap?`<h3>${esc(ending)}</h3><p>Cậu đã hoàn thành ${turnCount} lượt nhắn tin.</p><p>Nhánh đã chọn: ${esc(branches.find(([n])=>state.turns.some(t=>t.node===n))?.[1]||'')}.</p>${recap()}<details><summary>Xem lại hội thoại và bản dịch</summary>${state.turns.map(t=>`<p><b>Kapi:</b> ${esc(nodes[t.node].de)}<br>${esc(nodes[t.node].vi)}</p><p><b>Lumi:</b> ${esc(nodes[t.node].choices[t.choice].text)}<br>${esc(nodes[t.node].choices[t.choice].vi)}</p>`).join('')}</details>`:`<p class="a1-chat-step">Lượt ${state.turns.length+1}/${turnCount} · Chọn lời nhắn của Lumi</p><div class="a1-chat-options">${node.choices.map((c,i)=>`<button type="button" data-chat-choice="${i}" data-chat-node="${state.node}" lang="de">${esc(c.text)}</button>`).join('')}</div><p class="a1-chat-note" role="status">${esc(notice)}</p>`}<p role="status">${esc(storageNotice)}</p></div></div>`;
  const log=root.querySelector('.a1-chat-log');log.scrollTop=log.scrollHeight;
  }
  root.onclick=e=>{
+ const stage=e.target.closest('[data-lesson-stage]');
+ if(stage){
+ const n=Number(stage.dataset.lessonStage);
+ if(n===0){reviewing=state.introDone;reviewStep=0;}
+ else if(n===1&&state.introDone){reviewing=false;reviewPractice=state.node==='end';}
+ else if(n===2&&state.node==='end'){reviewing=false;reviewPractice=false;}
+ else return;
+ draw();root.querySelector(n===0?'#a1-intro-title':n===2?'#a1-recap-title':'.a1-chat-log')?.focus();return;
+ }
+
  if(e.target.closest('[data-intro-review]')){reviewing=true;reviewStep=0;draw();root.querySelector('#a1-intro-title')?.focus();return;}
  if(e.target.closest('[data-intro-return]')&&reviewing){reviewing=false;draw();root.querySelector('[data-intro-review]')?.focus();return;}
  if(e.target.closest('[data-intro-prev], [data-intro-next]')&&(!state.introDone||reviewing)){
@@ -93,7 +107,7 @@ function mount(root,onComplete,onExit=()=>{}){
  root.querySelector(`[data-recap-question="${i}"]`)?.closest('fieldset')?.querySelector('[role="status"]')?.focus();return;
  }
 
- const restart=e.target.closest('[data-chat-restart]');if(restart){state={node:'name',turns:[],errors:[],recap:[],introDone:true,introStep:introCards.length-1};notice='';save();draw();return;}
+ const restart=e.target.closest('[data-chat-restart]');if(restart){reviewPractice=false;state={node:start,turns:[],errors:[],recap:[],introDone:true,introStep:introCards.length-1};notice='';save();draw();return;}
  const b=e.target.closest('[data-chat-choice]');if(!b||b.dataset.chatNode!==state.node)return;
  const index=Number(b.dataset.chatChoice),choice=nodes[state.node]?.choices[index];if(!choice)return;
  if(!choice.next){state.errors.push({node:state.node,choice:index});state.errors=state.errors.slice(-50);notice=choice.note;save();draw();root.querySelector(`[data-chat-choice="${index}"]`)?.focus();return;}
