@@ -17,33 +17,60 @@ const nodes={
  bring:{de:'Danke! In der Nachricht steht auch: „Bitte ein Heft und einen Stift mitbringen. Das Buch bekommt ihr im Kurs.“ Was brauchen wir?',vi:'Cảm ơn! Tin còn ghi: “Hãy mang một quyển vở và một cây bút. Các bạn nhận sách trong lớp.” Mình cần mang gì?',choices:[wrong('Ein Buch und einen Kaffee.','Sách sẽ được phát trong lớp. Thông báo yêu cầu vở và bút.'),wrong('Nur ein Buch.','Das Buch bekommt ihr im Kurs: nhận sách tại lớp. Cần mang Heft und Stift.'),ok('Ein Heft und einen Stift.','bye','Một quyển vở và một cây bút.')]},
  bye:{de:'Super! Wir treffen uns um neun Uhr und gehen dann zusammen zum Kurs. Bis morgen, Lumi!',vi:'Tuyệt! Mình gặp lúc 9 giờ rồi cùng đến lớp. Hẹn ngày mai, Lumi!',choices:[ok('Bis morgen, Kapi!','end','Hẹn ngày mai, Kapi!'),wrong('Guten Morgen, Kapi!','Guten Morgen là lời chào buổi sáng. Ở đây Kapi đang tạm biệt và hẹn ngày mai.'),ok('Tschüs, Kapi! Bis morgen!','end','Tạm biệt Kapi! Hẹn ngày mai!')]}
 };
+const recapQuestions=[
+ {prompt:'Nora: „Ich wohne in Hamburg.“ Câu hỏi nào phù hợp?',options:['Woher kommst du?','Wo wohnst du?','Wie heißt du?'],answer:1,note:'Wo wohnst du? hỏi nơi đang sống. Woher kommst du? hỏi đến từ đâu.'},
+ {prompt:'„Wir treffen uns um acht Uhr. Der Kurs beginnt um neun Uhr.“ Hai bạn gặp lúc mấy giờ?',options:['Um neun Uhr.','Um zehn Uhr.','Um acht Uhr.'],answer:2,note:'Treffen là gặp nhau: lúc 8 giờ. Beginnt nói giờ lớp bắt đầu: 9 giờ.'}
+];
+const recapWords=[['ein bisschen Deutsch','một chút tiếng Đức'],['der Deutschkurs','lớp tiếng Đức'],['sich treffen','gặp nhau'],['das Heft','quyển vở'],['der Stift','cây bút']];
 const KEY='kapi.a1.chat.first-day.v1';
 function restored(){let saved;try{saved=JSON.parse(localStorage.getItem(KEY));}catch{}const state={node:'name',turns:[],errors:[]};
  for(const t of (Array.isArray(saved?.turns)?saved.turns:[]).slice(0,10)){
  const node=nodes[state.node],choice=node?.choices[t?.choice];if(t?.node!==state.node||!choice?.next)break;
  state.turns.push({node:state.node,choice:t.choice});state.node=choice.next;
  }
+ state.recap=state.node==='end'?recapQuestions.map((q,i)=>Number.isInteger(saved?.recap?.[i])&&q.options[saved.recap[i]]!==undefined?saved.recap[i]:null):[];
  state.errors=(Array.isArray(saved?.errors)?saved.errors:[]).filter(e=>nodes[e?.node]?.choices[e?.choice]?.note).slice(-50);
  return state;
 }
-function mount(root,onComplete){
+function mount(root,onComplete,onExit=()=>{}){
  let state=restored(),notice='',storageNotice='';
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));storageNotice='';}catch{storageNotice='Trình duyệt chưa lưu được. Giữ trang này mở để tiếp tục nhé.';}};
  const bubble=(who,text)=>`<div class="a1-chat-row ${who==='Lumi'?'out':'in'}"><span class="a1-chat-avatar" aria-label="${who==='Lumi'?'Rái Lumi':'Kapi'}">${who==='Lumi'?'🦦':'<img src="assets/kapi-pencil/logo-head.png" alt="">'}</span><div><small>${who}</small><p lang="de">${esc(text)}</p></div></div>`;
+ function recap(){
+ const mistakes=[...new Set(state.errors.map(e=>e.node+':'+e.choice))];
+ return `<section class="a1-recap" aria-labelledby="a1-recap-title"><h3 id="a1-recap-title" tabindex="-1">Hôm nay mình mang về được gì? 🌿</h3>
+ <div class="a1-recap-block"><h4>💬 3 câu dùng được ngay</h4><ul lang="de"><li>Ich heiße …</li><li>Ich komme aus …</li><li>Ich wohne in …</li></ul></div>
+ <div class="a1-recap-block"><h4>🐟 Từ đáng nhớ</h4><p class="a1-recap-hint">Chạm vào từng cụm để xem nghĩa.</p>${recapWords.map(([de,vi])=>`<details class="a1-recap-word"><summary lang="de">${esc(de)}</summary><p>${esc(vi)}</p></details>`).join('')}</div>
+ ${mistakes.length?`<div class="a1-recap-block a1-recap-mistakes"><h4>🩹 Chỗ mình vừa nhầm</h4>${mistakes.map(k=>{const [n,c]=k.split(':');return `<p>${esc(nodes[n].choices[c].note)}</p>`;}).join('')}</div>`:''}
+ <div class="a1-recap-block"><h4>🎯 Thử nhớ một chút</h4><p class="a1-recap-hint">Hai câu ôn thêm, không bắt buộc.</p>${recapQuestions.map((q,i)=>{
+ const chosen=state.recap?.[i],answered=Number.isInteger(chosen),correct=chosen===q.answer;
+ return `<fieldset><legend>${esc(q.prompt)}</legend><div class="a1-chat-options">${q.options.map((o,j)=>`<button type="button" data-recap-question="${i}" data-recap-answer="${j}" aria-pressed="${chosen===j}" ${correct?'disabled':''} lang="de">${esc(o)}</button>`).join('')}</div><p class="a1-chat-note" role="status">${answered?esc((correct?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+q.note):''}</p></fieldset>`;
+ }).join('')}</div><div class="a1-recap-actions"><button type="button" class="btn-kapi btn-writing" data-chat-done>Xong buổi này 🌿</button><button type="button" class="btn-kapi btn-reading" data-chat-restart>Chơi nhánh khác</button></div></section>`;
+ }
  function draw(){
  const history=state.turns.map(t=>bubble('Kapi',nodes[t.node].de)+bubble('Lumi',nodes[t.node].choices[t.choice].text)).join('');
  const finished=state.node==='end', node=nodes[state.node];
- root.innerHTML=`<div class="a1-phone"><header class="a1-phone-top"><span class="a1-chat-avatar"><img src="assets/kapi-pencil/logo-head.png" alt="Kapi"></span><div><strong>Kapi & Lumi</strong><small>Lektion 1 · Hallo! Das bin ich.</small></div><span aria-hidden="true">✦</span></header><p class="a1-chat-guide">Cậu là Rái Lumi. Đọc tin của Kapi rồi chọn câu trả lời. Có lúc nhiều lựa chọn đều đúng!</p><div class="a1-chat-log" tabindex="0" aria-label="Cuộc trò chuyện">${history}${finished?'':bubble('Kapi',node.de)}</div><div class="a1-chat-controls">${finished?`<h3>🌿 Hẹn gặp ở lớp!</h3><p>Cậu đã hoàn thành 10 lượt nhắn tin.</p><p>Nhánh đã chọn: ${state.turns.some(t=>t.node==='tea')?'🍵 Hẹn ở quán trà':'☕ Hẹn ở quán cà phê'}.</p><details><summary>Những chỗ cần nhớ (${new Set(state.errors.map(e=>e.node+':'+e.choice)).size})</summary>${[...new Set(state.errors.map(e=>e.node+':'+e.choice))].map(k=>{const [n,c]=k.split(':');return `<p>${esc(nodes[n].choices[c].note)}</p>`;}).join('')||'<p>Không có câu cần sửa trong lượt này.</p>'}</details><details><summary>Xem lại hội thoại và bản dịch</summary>${state.turns.map(t=>`<p><b>Kapi:</b> ${esc(nodes[t.node].de)}<br>${esc(nodes[t.node].vi)}</p><p><b>Lumi:</b> ${esc(nodes[t.node].choices[t.choice].text)}<br>${esc(nodes[t.node].choices[t.choice].vi)}</p>`).join('')}</details><button class="btn-kapi btn-reading" data-chat-restart>Chơi lại · thử nhánh khác</button>`:`<p class="a1-chat-step">Lượt ${state.turns.length+1}/10 · Chọn lời nhắn của Lumi</p><div class="a1-chat-options">${node.choices.map((c,i)=>`<button type="button" data-chat-choice="${i}" data-chat-node="${state.node}" lang="de">${esc(c.text)}</button>`).join('')}</div><p class="a1-chat-note" role="status">${esc(notice)}</p>`}<p role="status">${esc(storageNotice)}</p></div></div>`;
+ root.innerHTML=`<div class="a1-phone"><header class="a1-phone-top"><span class="a1-chat-avatar"><img src="assets/kapi-pencil/logo-head.png" alt="Kapi"></span><div><strong>Kapi & Lumi</strong><small>Lektion 1 · Hallo! Das bin ich.</small></div><span aria-hidden="true">✦</span></header><p class="a1-chat-guide">Cậu là Rái Lumi. Đọc tin của Kapi rồi chọn câu trả lời. Có lúc nhiều lựa chọn đều đúng!</p><div class="a1-chat-log" tabindex="0" aria-label="Cuộc trò chuyện">${history}${finished?'':bubble('Kapi',node.de)}</div><div class="a1-chat-controls">${finished?`<h3>🌿 Hẹn gặp ở lớp!</h3><p>Cậu đã hoàn thành 10 lượt nhắn tin.</p><p>Nhánh đã chọn: ${state.turns.some(t=>t.node==='tea')?'🍵 Hẹn ở quán trà':'☕ Hẹn ở quán cà phê'}.</p>${recap()}<details><summary>Xem lại hội thoại và bản dịch</summary>${state.turns.map(t=>`<p><b>Kapi:</b> ${esc(nodes[t.node].de)}<br>${esc(nodes[t.node].vi)}</p><p><b>Lumi:</b> ${esc(nodes[t.node].choices[t.choice].text)}<br>${esc(nodes[t.node].choices[t.choice].vi)}</p>`).join('')}</details>`:`<p class="a1-chat-step">Lượt ${state.turns.length+1}/10 · Chọn lời nhắn của Lumi</p><div class="a1-chat-options">${node.choices.map((c,i)=>`<button type="button" data-chat-choice="${i}" data-chat-node="${state.node}" lang="de">${esc(c.text)}</button>`).join('')}</div><p class="a1-chat-note" role="status">${esc(notice)}</p>`}<p role="status">${esc(storageNotice)}</p></div></div>`;
  const log=root.querySelector('.a1-chat-log');log.scrollTop=log.scrollHeight;
  }
  root.onclick=e=>{
- const restart=e.target.closest('[data-chat-restart]');if(restart){state={node:'name',turns:[],errors:[]};notice='';save();draw();return;}
+ if(e.target.closest('[data-chat-done]')&&state.node==='end'){onExit();return;}
+ const review=e.target.closest('[data-recap-question]');
+ if(review&&state.node==='end'){
+ const i=Number(review.dataset.recapQuestion),j=Number(review.dataset.recapAnswer),q=recapQuestions[i];
+ if(!q||!q.options[j]||state.recap?.[i]===q.answer)return;
+ state.recap=state.recap||[];state.recap[i]=j;save();draw();
+ root.querySelector(`[data-recap-question="${i}"]`)?.closest('fieldset')?.querySelector('[role="status"]')?.setAttribute('tabindex','-1');
+ root.querySelector(`[data-recap-question="${i}"]`)?.closest('fieldset')?.querySelector('[role="status"]')?.focus();return;
+ }
+
+ const restart=e.target.closest('[data-chat-restart]');if(restart){state={node:'name',turns:[],errors:[],recap:[]};notice='';save();draw();return;}
  const b=e.target.closest('[data-chat-choice]');if(!b||b.dataset.chatNode!==state.node)return;
  const index=Number(b.dataset.chatChoice),choice=nodes[state.node]?.choices[index];if(!choice)return;
  if(!choice.next){state.errors.push({node:state.node,choice:index});state.errors=state.errors.slice(-50);notice=choice.note;save();draw();root.querySelector(`[data-chat-choice="${index}"]`)?.focus();return;}
  state.turns.push({node:state.node,choice:index});state.node=choice.next;notice='';save();draw();
  if(state.node==='end')onComplete();
- root.querySelector('[data-chat-choice], [data-chat-restart]')?.focus();
+ root.querySelector(state.node==='end'?'#a1-recap-title':'[data-chat-choice]')?.focus();
  };
  draw();if(state.node==='end')onComplete();
 }
