@@ -144,3 +144,17 @@ test('Cafe vocabulary and story questions grade all correct answers with local f
  assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))[id].done,true);
  }
 });
+
+test('Both lessons explain all six intro cards with optional detail and preserve saved progress',()=>{
+ for(const id of ['first-day-read','cafe-read']){
+  const a=setup();a.sandbox.fetch=()=>{throw new Error('Introduction must remain local');};click(a,'skill','Lesen');click(a,'open',id);
+  for(let step=0;step<6;step++){
+   assert.equal(a.document.querySelectorAll('.a1-intro-note li').length,3);
+   const detail=a.document.querySelector('.a1-intro-more');assert.ok(detail);assert.equal(detail.hasAttribute('open'),false);
+   assert.ok(detail.querySelector('summary').textContent.length>10);assert.ok(detail.querySelectorAll('p').length>=2);
+   const before=JSON.stringify([...a.data]);detail.setAttribute('open','');assert.equal(JSON.stringify([...a.data]),before);
+   if(step<5)a.document.querySelector('[data-intro-next]').click();
+  }
+  a.document.querySelector('[data-intro-start]').click();assert.ok(a.document.querySelector('[data-chat-choice]'));
+ }
+});
