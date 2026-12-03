@@ -9,3 +9,14 @@
 .a1-panel fieldset{background:#fffdf8}.a1-panel input[type=radio]{accent-color:#80526a}
 .a1-translations{margin:20px 0;padding:14px 18px;border:1px dashed #b6a484;border-radius:12px;background:#f7f0e2}
 .a1-feedback:empty{display:none}
+.a1-phone{max-width:470px;margin:auto;border:7px solid #655c51;border-radius:36px;background:#fffaf1;box-shadow:5px 8px 0 #69574725;overflow:hidden;text-align:left;font-size:16px;line-height:1.5}
+.a1-phone-top{display:flex;align-items:center;gap:12px;padding:18px;background:#ead1d7;border-bottom:1px solid #b9919c}.a1-phone-top small{display:block;font-size:12px}.a1-phone-top>span:last-child{margin-left:auto}
+.a1-chat-avatar{display:grid;place-items:center;background:#f8ead2;border:1px solid #b8a88a;border-radius:50%;width:40px;height:40px;flex-shrink:0;font-size:26px}
+.a1-chat-guide{font-size:13px;margin:0;padding:12px 16px;color:#65564b;background:#faf0df}
+.a1-chat-log{max-height:390px;overflow-y:auto;padding:18px 12px;background:repeating-linear-gradient(0deg,#f9f4e9,#f9f4e9 27px,#ede6d8 28px)}
+.a1-chat-row{display:flex;gap:8px;margin-bottom:18px;align-items:flex-end}.a1-chat-row>div{max-width:80%}.a1-chat-row small{font-size:11px;color:#716653}.a1-chat-row p{margin:3px 0 0;padding:12px 15px;border:1px solid #c9bda5;border-radius:17px 19px 18px 4px;background:#fffdf7;color:#3e4434;font-weight:500}
+.a1-chat-row.out{flex-direction:row-reverse}.a1-chat-row.out p{background:#dfebce;border-radius:18px 17px 4px 19px}.a1-chat-row.out small{display:block;text-align:right}
+.a1-chat-controls{padding:14px 16px}.a1-chat-step{font-size:13px;margin:0 0 10px}.a1-chat-options{display:grid;gap:9px}.a1-chat-options button{font:inherit;text-align:left;background:#f5e1e7;color:#503e46;border:1px solid #b58a99;border-radius:13px;padding:12px;cursor:pointer;box-shadow:1px 2px 0 #b58a9940}.a1-chat-options button:hover{background:#eed1dc}.a1-chat-options button:focus-visible{outline:3px solid #62783e;outline-offset:2px}
+.a1-chat-note{font-size:14px;color:#735122;background:#fff0cd;border-radius:10px;padding:10px}.a1-chat-note:empty{display:none}.a1-chat-controls details{margin:14px 0;font-size:14px}.a1-chat-controls summary{cursor:pointer;font-weight:700}
+@media(max-width:520px){.a1-phone{border-width:4px;border-radius:25px}.a1-chat-log{max-height:45vh}.a1-panel:has(.a1-phone){padding:10px;background:transparent;border:0;box-shadow:none}}
+.a1-chat-avatar img{width:36px;height:36px;object-fit:contain}

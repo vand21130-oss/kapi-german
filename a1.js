@@ -22,7 +22,7 @@ function render(title,html,buttons) {
 }
 function home(){
  const next=activities.find(a=>!state[a.id]?.done)||activities[0];
- const detail={Lesen:'Đọc hai lời giới thiệu và trả lời 2 câu hỏi.',Sprechen:'Giới thiệu tên, quê quán và hỏi lại bạn cùng lớp.',Schreiben:'Viết 2–3 câu chào hỏi và giới thiệu bản thân.',Vokabeln:'Ôn câu chào hỏi, giới thiệu bản thân và trả lời 2 câu hỏi.',Geschichten:'Đọc cuộc trò chuyện trước cửa lớp và trả lời 1 câu hỏi.'};
+ const detail={Lesen:'Nhắn tin cùng Kapi: làm quen và hẹn đến lớp qua 10 lượt lựa chọn.',Sprechen:'Giới thiệu tên, quê quán và hỏi lại bạn cùng lớp.',Schreiben:'Viết 2–3 câu chào hỏi và giới thiệu bản thân.',Vokabeln:'Ôn câu chào hỏi, giới thiệu bản thân và trả lời 2 câu hỏi.',Geschichten:'Đọc cuộc trò chuyện trước cửa lớp và trả lời 1 câu hỏi.'};
  render('', '', button('🎲 Hôm nay học gì?','open',next.id,'btn-mission')+['Hören','Lesen','Sprechen','Schreiben','Vokabeln'].map(s=>button(skillStyle[s][0],'skill',s)).join('')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button(skillStyle.Geschichten[0],'skill','Geschichten')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button('⬅️ Zurück','levels'));
  const icon=skillStyle[next.skill][0].split(' ')[0];
  document.getElementById('message').innerHTML=renderTodayMissionCard({completed:false},{icon,name:next.skill==='Vokabeln'?'Wortschatz':next.skill,minutes:next.minutes,detail:detail[next.skill]});
@@ -33,6 +33,10 @@ function skill(name){
 }
 function open(id){
  const a=activities.find(x=>x.id===id); if(!a)return;
+ if(a.chat){
+ render(a.title,'<div id="a1-chat-root"></div>',button('⬅️ Lesen','skill','Lesen'));current=a;
+ window.KapiA1Chat.mount(document.getElementById('a1-chat-root'),()=>{if(current===a)record({done:true,lastReviewed:new Date().toISOString()});});return;
+ }
  const lines=a.lines.map(([speaker,de])=>`<p class="a1-line"><strong>${esc(speaker?`${speaker}: `:'')}${esc(de)}</strong></p>`).join('');
  let html=`<p>${esc(a.intro||'Đọc tình huống rồi thử trả lời nhé.')}</p>`;
  if(a.kind){
