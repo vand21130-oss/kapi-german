@@ -22,7 +22,7 @@ function render(title,html,buttons) {
 }
 function home(){
  const next=activities.find(a=>!state[a.id]?.done)||activities[0];
- const detail={Lesen:'Nhắn tin cùng Kapi: làm quen và hẹn đến lớp qua 10 lượt lựa chọn.',Sprechen:'Giới thiệu tên, quê quán và hỏi lại bạn cùng lớp.',Schreiben:'Viết 2–3 câu chào hỏi và giới thiệu bản thân.',Vokabeln:'Ôn câu chào hỏi, giới thiệu bản thân và trả lời 2 câu hỏi.',Geschichten:'Đọc cuộc trò chuyện trước cửa lớp và trả lời 1 câu hỏi.'};
+ const detail={Lesen:'Học câu mẫu, nhắn tin cùng Kapi rồi ôn lại điều vừa học.',Sprechen:'Giới thiệu tên, quê quán và hỏi lại bạn cùng lớp.',Schreiben:'Viết 2–3 câu chào hỏi và giới thiệu bản thân.',Vokabeln:'Ôn câu chào hỏi, giới thiệu bản thân và trả lời 2 câu hỏi.',Geschichten:'Đọc cuộc trò chuyện trước cửa lớp và trả lời 1 câu hỏi.'};
  render('', '', button('🎲 Hôm nay học gì?','open',next.id,'btn-mission')+['Hören','Lesen','Sprechen','Schreiben','Vokabeln'].map(s=>button(skillStyle[s][0],'skill',s)).join('')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button(skillStyle.Geschichten[0],'skill','Geschichten')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button('⬅️ Zurück','levels'));
  const icon=skillStyle[next.skill][0].split(' ')[0];
  document.getElementById('message').innerHTML=renderTodayMissionCard({completed:false},{icon,name:next.skill==='Vokabeln'?'Wortschatz':next.skill,minutes:next.minutes,detail:detail[next.skill]});
