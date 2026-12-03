@@ -7,7 +7,7 @@ const require=createRequire(import.meta.url);
 const assessment=require('../lib/a1-assessment.cjs');
 const handler=require('../api/check.js');
 const valid={verdict:'achieved',feedback:'Đủ ý.',corrected:'Ich heiße Linh.',nextStep:'Hỏi tên bạn.',issues:[]};
-function setup(){const a=app();Object.assign(a.sandbox,{AbortController,FormData});for(const f of ['a1-data.js','a1-chat.js','a1-cafe.js','a1.js'])a.run(readFileSync(new URL('../'+f,import.meta.url),'utf8'));a.run("chooseLevel('A1')");a.snapshot=a.run('JSON.stringify(vokabelGruppen)');return a;}
+function setup(){const a=app();Object.assign(a.sandbox,{AbortController,FormData});for(const f of ['a1-data.js','a1-chat.js','a1-cafe.js','a1-family.js','a1.js'])a.run(readFileSync(new URL('../'+f,import.meta.url),'utf8'));a.run("chooseLevel('A1')");a.snapshot=a.run('JSON.stringify(vokabelGruppen)');return a;}
 const click=(a,action,value)=>a.document.querySelector(`[data-a1="${action}"]${value?`[data-value="${value}"]`:''}`).click();
 const finishIntro=a=>{while(a.document.querySelector('[data-intro-next]'))a.document.querySelector('[data-intro-next]').click();a.document.querySelector('[data-intro-start]')?.click();};
 const body={mode:'a1_evaluate',level:'A1',taskId:'first-day-write',skill:'schreiben',answer:'Ich heiße Linh.'};
@@ -24,7 +24,7 @@ test('A1 server reuses Gemini, falls back to OpenRouter, and leaves B2 HTML resp
  global.fetch=async()=>{throw new Error('Provider must not run');};r=await invoke({...body,taskId:'missing'});assert.equal(r.status,400);
  }finally{global.fetch=before.fetch;for(const [name,value]of [['GEMINI_API_KEY',before.g],['OPENROUTER_API_KEY',before.o]]){if(value===undefined)delete process.env[name];else process.env[name]=value;}}
 });
-test('A1 has 10 unique activities across two lessons, Hören empty, B2 remains accessible',()=>{const a=setup();assert.equal(a.run('KAPI_A1.activities.length'),10);assert.equal(a.run('new Set(KAPI_A1.activities.map(a=>a.id)).size'),10);click(a,'skill','Hören');assert.match(a.document.getElementById('message').textContent,/đang để trống/);assert.equal(a.document.querySelectorAll('.a1-panel audio').length,0);a.run("chooseLevel('B2')");assert.match(a.document.getElementById('buttons').innerHTML,/chooseLesson/);});
+test('A1 has 15 unique activities across three lessons, Hören empty, B2 remains accessible',()=>{const a=setup();assert.equal(a.run('KAPI_A1.activities.length'),15);assert.equal(a.run('new Set(KAPI_A1.activities.map(a=>a.id)).size'),15);click(a,'skill','Hören');assert.match(a.document.getElementById('message').textContent,/đang để trống/);assert.equal(a.document.querySelectorAll('.a1-panel audio').length,0);a.run("chooseLevel('B2')");assert.match(a.document.getElementById('buttons').innerHTML,/chooseLesson/);});
 test('A1 client sends scoped request, escapes output, saves draft and progress separately',async()=>{const a=setup();let sent;a.sandbox.fetch=async(url,opts)=>{sent={url,body:JSON.parse(opts.body)};return{ok:true,json:async()=>({assessment:{...valid,feedback:'<img src=x onerror=alert(1)>'}})}};click(a,'open','first-day-read');finishIntro(a);click(a,'skill','Lesen');a.run('KapiA1.home()');click(a,'skill','Schreiben');click(a,'open','first-day-write');a.document.getElementById('a1-answer').value='Ich heiße Linh.';click(a,'evaluate');await a.flush();assert.equal(sent.url,'/api/check');assert.deepEqual(sent.body,body);assert.equal(a.document.querySelectorAll('#a1-result img').length,0);assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-write'].done,true);assert.equal(a.run('JSON.stringify(vokabelGruppen)'),a.snapshot);});
 test('A1 failed request preserves draft without completion; late response cannot finish another page',async()=>{const a=setup();click(a,'skill','Schreiben');click(a,'open','first-day-write');a.sandbox.fetch=async()=>({ok:false,status:401});a.document.getElementById('a1-answer').value='Hallo!';click(a,'evaluate');await a.flush();let saved=JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-write'];assert.equal(saved.draft,'Hallo!');assert.equal(saved.done,undefined);assert.match(a.document.getElementById('a1-status').textContent,/đăng nhập/);let finish;a.sandbox.fetch=()=>new Promise(r=>finish=r);click(a,'evaluate');click(a,'skill','Schreiben');finish({ok:true,json:async()=>({assessment:valid})});await a.flush();assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-write'].done,undefined);});
 test('Sprechen uploads audio to existing transcribe endpoint and requires separate assessment',async()=>{const a=setup();click(a,'skill','Sprechen');click(a,'open','first-day-speak');let sent;a.sandbox.fetch=async(url,opts)=>{sent={url,body:opts.body};return{ok:true,json:async()=>({text:'Hallo! Ich heiße Linh.'})};};Object.defineProperty(a.document.getElementById('a1-audio'),'files',{value:[new File(['audio fixture'],'voice.webm',{type:'audio/webm'})]});click(a,'transcribe');await a.flush();assert.equal(sent.url,'/api/transcribe');assert.equal(sent.body.get('audio').name,'voice.webm');assert.equal(a.document.getElementById('a1-answer').value,'Hallo! Ich heiße Linh.');assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-speak'].done,undefined);});
@@ -110,7 +110,7 @@ test('Cafe chat supports both drink branches, own storage, menu and correct reca
  const a=setup();a.sandbox.fetch=()=>{throw new Error('No API in cafe reading');};
  click(a,'open','first-day-read');finishIntro(a);a.document.querySelector('[data-chat-choice="0"]').click();
  const first=a.data.get('kapi.a1.chat.first-day.v1');click(a,'skill','Lesen');
- assert.equal(a.document.querySelectorAll('.a1-lesson-group').length,2);click(a,'open','cafe-read');
+ assert.equal(a.document.querySelectorAll('.a1-lesson-group').length,3);click(a,'open','cafe-read');
  assert.match(a.document.querySelector('.a1-intro').textContent,/Lektion 2/);finishIntro(a);
  assert.match(a.document.querySelector('.a1-cafe-menu').textContent,/Nur Barzahlung/);
  const choose=i=>a.document.querySelector(`[data-chat-choice="${i}"]`).click();
@@ -145,8 +145,8 @@ test('Cafe vocabulary and story questions grade all correct answers with local f
  }
 });
 
-test('Both lessons explain all six intro cards with optional detail and preserve saved progress',()=>{
- for(const id of ['first-day-read','cafe-read']){
+test('All lessons explain all six intro cards with optional detail and preserve saved progress',()=>{
+ for(const id of ['first-day-read','cafe-read','family-read']){
   const a=setup();a.sandbox.fetch=()=>{throw new Error('Introduction must remain local');};click(a,'skill','Lesen');click(a,'open',id);
   for(let step=0;step<6;step++){
    assert.equal(a.document.querySelectorAll('.a1-intro-note li').length,3);
@@ -156,5 +156,65 @@ test('Both lessons explain all six intro cards with optional detail and preserve
    if(step<5)a.document.querySelector('[data-intro-next]').click();
   }
   a.document.querySelector('[data-intro-start]').click();assert.ok(a.document.querySelector('[data-chat-choice]'));
+ }
+});
+
+test('Family lesson adds five unique activities while Hören remains empty',()=>{
+ const a=setup(),data=JSON.parse(a.run('JSON.stringify(KAPI_A1)'));
+ assert.equal(data.activities.length,15);assert.equal(new Set(data.activities.map(x=>x.id)).size,15);
+ assert.equal(data.lessons.length,3);
+ for(const skill of ['Lesen','Sprechen','Schreiben','Vokabeln','Geschichten'])assert.equal(data.activities.filter(x=>x.skill===skill).length,3);
+ assert.equal(data.activities.filter(x=>x.skill==='Hören').length,0);
+ const config=JSON.parse(a.run("JSON.stringify(KAPI_A1_CHATS['family-read'])"));
+ function walk(node,turns=0){if(node==='end'){assert.equal(turns,10);return;}assert.ok(turns<10);assert.ok(config.nodes[node]);for(const choice of config.nodes[node].choices){if(choice.next){assert.ok(choice.vi);walk(choice.next,turns+1);}else assert.ok(choice.note);}}
+ walk(config.start);
+});
+test('Both family chat branches retain mistakes, resume and finish without API or touching previous lessons',()=>{
+ for(const branch of [0,1]){
+ const a=setup();a.sandbox.fetch=()=>{throw new Error('No family reading API');};
+ click(a,'skill','Lesen');click(a,'open','cafe-read');finishIntro(a);a.document.querySelector('[data-chat-choice="1"]').click();
+ const cafe=a.data.get('kapi.a1.chat.cafe.v1');
+ click(a,'skill','Lesen');click(a,'open','family-read');finishIntro(a);
+ const choose=i=>a.document.querySelector(`[data-chat-choice="${i}"]`).click();
+ choose(0);assert.match(a.document.querySelector('.a1-chat-note').textContent,/ảnh gia đình/);assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,'photo');
+ for(const i of [1,0,2,branch])choose(i);
+ const stage=a.data.get('kapi.a1.chat.family.v1');a.document.querySelector('[data-lesson-stage="0"]').click();a.document.querySelector('[data-lesson-stage="1"]').click();assert.equal(a.data.get('kapi.a1.chat.family.v1'),stage);
+ click(a,'skill','Lesen');click(a,'open','family-read');assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,branch===0?'ageMira':'ageBen');
+ for(const i of [branch===0?1:0,2,branch===0?0:1,2,0,0])choose(i);
+ assert.equal(JSON.parse(a.data.get('kapi.a1.chat.family.v1')).turns.length,10);assert.match(a.document.querySelector('.a1-recap-mistakes').textContent,/ảnh gia đình/);
+ assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['family-read'].done,true);
+ a.document.querySelector('[data-recap-question="0"][data-recap-answer="0"]').click();assert.match(a.document.querySelector('.a1-recap').textContent,/Chưa đúng/);
+ a.document.querySelector('[data-recap-question="0"][data-recap-answer="1"]').click();a.document.querySelector('[data-recap-question="1"][data-recap-answer="2"]').click();
+ assert.deepEqual(JSON.parse(a.data.get('kapi.a1.chat.family.v1')).recap,[1,2]);
+ assert.equal(a.data.get('kapi.a1.chat.cafe.v1'),cafe);assert.equal(a.run('JSON.stringify(vokabelGruppen)'),a.snapshot);
+ a.document.querySelector('[data-chat-restart]').click();assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,'photo');
+ }
+});
+test('Family speaking and writing use the existing assessment route with matching server tasks',async()=>{
+ for(const [id,skill] of [['family-write','schreiben'],['family-speak','sprechen']]){
+ const a=setup();click(a,'skill',skill==='schreiben'?'Schreiben':'Sprechen');click(a,'open',id);
+ let sent;a.sandbox.fetch=async(url,opts)=>{sent={url,body:JSON.parse(opts.body)};return{ok:true,json:async()=>({assessment:valid})};};
+ a.document.getElementById('a1-answer').value='Das ist meine Freundin Nora. Sie ist 22 Jahre alt. Sie ist Studentin.';click(a,'evaluate');await a.flush();
+ assert.equal(sent.url,'/api/check');assert.equal(sent.body.taskId,id);assert.equal(sent.body.skill,skill);
+ assert.match(assessment.prepare(sent.body),/hư cấu/);assert.throws(()=>assessment.prepare({...sent.body,skill:skill==='sprechen'?'schreiben':'sprechen'}));
+ assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))[id].done,true);
+ }
+});
+test('Family local quizzes grade correct and incorrect choices; comic has a full-size link and hidden translation',()=>{
+ for(const [id,skill,answers] of [['family-words','Vokabeln',[1,2,0,1,2,0,1,2]],['family-story','Geschichten',[0,1,2,0]]]){
+ const a=setup();a.sandbox.fetch=()=>{throw new Error('Local family quizzes');};click(a,'skill',skill);click(a,'open',id);
+ if(skill==='Geschichten'){
+ const img=a.document.querySelector('.a1-comic img');assert.equal(img.getAttribute('src'),'assets/a1-stories/family.png');assert.equal(img.closest('a').getAttribute('href'),img.getAttribute('src'));
+ assert.equal(a.document.querySelector('.a1-comic-text').hasAttribute('open'),false);assert.equal(a.document.querySelector('.a1-translations'),null);
+ assert.ok(readFileSync(new URL('../assets/a1-stories/family.png',import.meta.url)).length>0);
+ }
+ const form=a.document.getElementById('a1-quiz');form.reportValidity=()=>true;
+ answers.forEach((value,i)=>form.querySelector(`input[name=q${i}][value="${(value+1)%3}"]`).setAttribute('checked',''));
+ click(a,'quiz');assert.equal((a.document.getElementById('a1-result').textContent.match(/✅/g)||[]).length,0);
+ form.querySelectorAll('input').forEach(x=>x.removeAttribute('checked'));
+ answers.forEach((value,i)=>form.querySelector(`input[name=q${i}][value="${value}"]`).setAttribute('checked',''));
+ click(a,'quiz');assert.equal((a.document.getElementById('a1-result').textContent.match(/✅/g)||[]).length,answers.length);
+ assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))[id].done,true);
+ if(skill==='Geschichten')assert.ok(a.document.querySelector('.a1-translations'));
  }
 });
