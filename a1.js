@@ -22,7 +22,7 @@ function render(title,html,buttons) {
 }
 function home(){
  const next=activities.find(a=>!state[a.id]?.done)||activities[0];
- const detail={Lesen:'Học câu mẫu, nhắn tin cùng Kapi rồi ôn lại điều vừa học.',Sprechen:'Giới thiệu tên, quê quán và hỏi lại bạn cùng lớp.',Schreiben:'Viết 2–3 câu chào hỏi và giới thiệu bản thân.',Vokabeln:'Ôn câu chào hỏi, giới thiệu bản thân và trả lời 2 câu hỏi.',Geschichten:'Đọc cuộc trò chuyện trước cửa lớp và trả lời 1 câu hỏi.'};
+ const detail={Lesen:'Học câu mẫu, nhắn tin cùng Kapi rồi ôn lại điều vừa học.',Sprechen:'Giới thiệu tên, quê quán và hỏi lại bạn cùng lớp.',Schreiben:'Viết 2–3 câu chào hỏi và giới thiệu bản thân.',Vokabeln:'Ôn câu chào hỏi, giới thiệu bản thân và trả lời 2 câu hỏi.',Geschichten:'Đọc truyện tranh Kapi trước cửa lớp và trả lời một câu hỏi.'};
  render('', '', button('🎲 Hôm nay học gì?','open',next.id,'btn-mission')+['Hören','Lesen','Sprechen','Schreiben','Vokabeln'].map(s=>button(skillStyle[s][0],'skill',s)).join('')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button(skillStyle.Geschichten[0],'skill','Geschichten')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button('⬅️ Zurück','levels'));
  const icon=skillStyle[next.skill][0].split(' ')[0];
  document.getElementById('message').innerHTML=renderTodayMissionCard({completed:false},{icon,name:next.skill==='Vokabeln'?'Wortschatz':next.skill,minutes:next.minutes,detail:next.detail||detail[next.skill]});
@@ -43,7 +43,7 @@ function open(id){
  html+=`<details><summary>Xem gợi ý A1</summary>${lines}${translations(a)}</details><label for="a1-answer">${a.kind==='sprechen'?'Bản lời nói của cậu':'Câu trả lời của cậu'}</label><textarea id="a1-answer" maxlength="2400">${esc(state[id]?.draft||'')}</textarea>`;
  if(a.kind==='sprechen')html+='<p class="a1-note">Chấm nội dung bản lời nói, chưa đánh giá phát âm. Có thể nhập tay hoặc gửi file ghi âm (tối đa 3 MB) để phiên âm.</p><input id="a1-audio" type="file" accept="audio/*">'+button('Phiên âm file ghi âm','transcribe');
  html+=button('Gửi Voi chấm A1','evaluate');
- }else html+=lines+(a.skill==='Vokabeln'?translations(a):'')+`<form id="a1-quiz">${a.questions.map((q,i)=>`<fieldset><legend>${esc(q.prompt)}</legend>${q.options.map((o,j)=>`<label><input required type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join('<br>')}</fieldset>`).join('')}${button('Kiểm tra','quiz')}</form>`;
+ }else html+=(a.comic?`<figure class="a1-comic"><a href="${esc(a.comic)}" target="_blank" rel="noopener" aria-label="Mở tranh ${esc(a.title)} ở kích thước lớn (tab mới)"><img src="${esc(a.comic)}" alt="${esc(a.title)} — truyện sáu khung có Kapi và Lumi" width="1536" height="1024"></a><figcaption>Bấm tranh để phóng to ↗</figcaption></figure><details class="a1-comic-text"><summary>Đọc lời thoại bằng chữ</summary>${lines}</details>`:lines)+(a.skill==='Vokabeln'?translations(a):'')+`<form id="a1-quiz">${a.questions.map((q,i)=>`<fieldset><legend>${esc(q.prompt)}</legend>${q.options.map((o,j)=>`<label><input required type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join('<br>')}</fieldset>`).join('')}${button('Kiểm tra','quiz')}</form>`;
  html+='<p id="a1-status" role="status"></p><div id="a1-result" class="a1-feedback" aria-live="polite"></div>';
  render(a.title,html,button('⬅️ '+a.skill,'skill',a.skill)); current=a;
  document.querySelector('.a1-panel').dataset.skill=a.skill;
