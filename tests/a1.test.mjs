@@ -55,3 +55,19 @@ test('Chat reading saves errors and position, branches by preference, completes 
 test('Malformed chat storage safely starts at the first valid turn',()=>{
  const a=setup();a.data.set('kapi.a1.chat.first-day.v1',JSON.stringify({turns:[null],errors:[null]}));click(a,'open','first-day-read');assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,'name');
 });
+test('Reading recap reveals meanings on demand, keeps review optional and saves answers without API',()=>{
+ const a=setup();a.sandbox.fetch=()=>{throw new Error('No API for recap');};click(a,'open','first-day-read');
+ assert.equal(a.document.querySelector('.a1-recap'),null);
+ for(const i of [0,1,0,2,0,1,1,0,2,0])a.document.querySelector(`[data-chat-choice="${i}"]`).click();
+ assert.equal(a.document.querySelectorAll('.a1-recap-word').length,5);
+ assert.equal(a.document.querySelectorAll('.a1-recap-word[open]').length,0);
+ assert.equal(a.document.querySelector('.a1-recap-mistakes'),null);
+ const answer=(q,i)=>a.document.querySelector(`[data-recap-question="${q}"][data-recap-answer="${i}"]`).click();
+ answer(0,0);assert.match(a.document.querySelector('.a1-recap').textContent,/Chưa đúng/);
+ answer(0,1);assert.equal(a.document.querySelector('[data-recap-question="0"]').disabled,true);
+ a.document.querySelector('[data-chat-done]').click();assert.equal(a.document.querySelector('.a1-phone'),null);
+ click(a,'open','first-day-read');assert.equal(a.document.querySelector('[data-recap-question="0"]').disabled,true);
+ answer(1,2);assert.equal(JSON.parse(a.data.get('kapi.a1.chat.first-day.v1')).recap[1],2);
+ assert.equal(a.run('JSON.stringify(vokabelGruppen)'),a.snapshot);
+ a.document.querySelector('[data-chat-restart]').click();assert.deepEqual(JSON.parse(a.data.get('kapi.a1.chat.first-day.v1')).recap,[]);
+});

@@ -35,7 +35,7 @@ function open(id){
  const a=activities.find(x=>x.id===id); if(!a)return;
  if(a.chat){
  render(a.title,'<div id="a1-chat-root"></div>',button('⬅️ Lesen','skill','Lesen'));current=a;
- window.KapiA1Chat.mount(document.getElementById('a1-chat-root'),()=>{if(current===a)record({done:true,lastReviewed:new Date().toISOString()});});return;
+ window.KapiA1Chat.mount(document.getElementById('a1-chat-root'),()=>{if(current===a)record({done:true,lastReviewed:new Date().toISOString()});},()=>skill('Lesen'));return;
  }
  const lines=a.lines.map(([speaker,de])=>`<p class="a1-line"><strong>${esc(speaker?`${speaker}: `:'')}${esc(de)}</strong></p>`).join('');
  let html=`<p>${esc(a.intro||'Đọc tình huống rồi thử trả lời nhé.')}</p>`;
