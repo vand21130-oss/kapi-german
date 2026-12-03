@@ -3,7 +3,7 @@
 const key='kapi.a1.progress.v1', activities=window.KAPI_A1.activities;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state={}; try { const x=JSON.parse(localStorage.getItem(key)); if(x&&typeof x==='object'&&!Array.isArray(x)) state=x; } catch {}
-let controller=null, generation=0, current=null;
+let controller=null, generation=0, current=null, suggestedId=null;
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{const n=document.getElementById('a1-status');if(n)n.textContent='Trình duyệt không lưu được tiến độ; hãy giữ lại câu trả lời trước khi đóng trang.';}};
 const skillStyle={Hören:['🎧 Hören','btn-lesson-1'],Lesen:['📖 Lesen','btn-reading'],Sprechen:['🗣️ Sprechen','btn-lesson-2'],Schreiben:['✍️ Schreiben','btn-lesson-3'],Vokabeln:['📝 Vokabeln & Spiele','btn-lesson-5'],Geschichten:['📖 Geschichten','btn-stories']};
 const button=(label,action,value='',extra='')=>{
@@ -20,12 +20,22 @@ function render(title,html,buttons) {
  document.getElementById('message').innerHTML=`<section class="a1-panel"><h2>${esc(title)}</h2>${html}</section>`;
  document.getElementById('buttons').innerHTML=buttons;
 }
-function home(){
- const next=activities.find(a=>!state[a.id]?.done)||activities[0];
+function home(reroll=false){
+ const eligible=activities.filter(a=>a.skill!=='Hören');
+ const unfinished=eligible.filter(a=>!state[a.id]?.done);
+ const pool=unfinished.length?unfinished:eligible;
+ let next=pool.find(a=>a.id===suggestedId);
+ if(reroll||!next){
+ const alternatives=pool.filter(a=>a.id!==suggestedId);
+ const choices=alternatives.length?alternatives:pool;
+ next=choices[Math.floor(Math.random()*choices.length)];
+ }
+ if(!next){render('A1','<p>Chưa có bài để đề xuất.</p>',button('⬅️ Zurück','levels'));return;}
+ suggestedId=next.id;
  const detail={Lesen:'Học câu mẫu, nhắn tin cùng Kapi rồi ôn lại điều vừa học.',Sprechen:'Giới thiệu tên, quê quán và hỏi lại bạn cùng lớp.',Schreiben:'Viết 2–3 câu chào hỏi và giới thiệu bản thân.',Vokabeln:'Ôn câu chào hỏi, giới thiệu bản thân và trả lời 2 câu hỏi.',Geschichten:'Đọc truyện tranh Kapi trước cửa lớp và trả lời một câu hỏi.'};
- render('', '', button('🎲 Hôm nay học gì?','open',next.id,'btn-mission')+['Hören','Lesen','Sprechen','Schreiben','Vokabeln'].map(s=>button(skillStyle[s][0],'skill',s)).join('')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button(skillStyle.Geschichten[0],'skill','Geschichten')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button('⬅️ Zurück','levels'));
+ render('', '', button('🎲 Hôm nay học gì?','random','','btn-mission')+['Hören','Lesen','Sprechen','Schreiben','Vokabeln'].map(s=>button(skillStyle[s][0],'skill',s)).join('')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button(skillStyle.Geschichten[0],'skill','Geschichten')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button('⬅️ Zurück','levels'));
  const icon=skillStyle[next.skill][0].split(' ')[0];
- document.getElementById('message').innerHTML=renderTodayMissionCard({completed:false},{icon,name:next.skill==='Vokabeln'?'Wortschatz':next.skill,minutes:next.minutes,detail:next.detail||detail[next.skill]});
+ document.getElementById('message').innerHTML=renderTodayMissionCard({completed:false},{icon,name:next.skill==='Vokabeln'?'Wortschatz':next.skill,minutes:next.minutes,detail:next.detail||detail[next.skill]})+`<div class="a1-mission-choice" aria-live="polite"><p><strong>${esc(next.title)}</strong></p>${button('▶ Bắt đầu bài này','open',next.id)}</div>`;
 }
 function skill(name){
  const list=activities.filter(a=>a.skill===name);
@@ -76,7 +86,7 @@ document.addEventListener('input',e=>{if(e.target.id==='a1-answer'&&current)reco
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a1]');if(!b)return;e.preventDefault();
  const action=b.dataset.a1;
- if(action==='home')return home();if(action==='skill')return skill(b.dataset.value);if(action==='open')return open(b.dataset.value);
+ if(action==='random')return home(true);if(action==='home')return home();if(action==='skill')return skill(b.dataset.value);if(action==='open')return open(b.dataset.value);
  if(action==='levels'){controller?.abort();generation++;current=null;return showLevels();}
  if(!current||controller)return;
  if(action==='quiz'){
