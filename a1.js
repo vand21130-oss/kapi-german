@@ -25,17 +25,17 @@ function home(){
  const detail={Lesen:'Học câu mẫu, nhắn tin cùng Kapi rồi ôn lại điều vừa học.',Sprechen:'Giới thiệu tên, quê quán và hỏi lại bạn cùng lớp.',Schreiben:'Viết 2–3 câu chào hỏi và giới thiệu bản thân.',Vokabeln:'Ôn câu chào hỏi, giới thiệu bản thân và trả lời 2 câu hỏi.',Geschichten:'Đọc cuộc trò chuyện trước cửa lớp và trả lời 1 câu hỏi.'};
  render('', '', button('🎲 Hôm nay học gì?','open',next.id,'btn-mission')+['Hören','Lesen','Sprechen','Schreiben','Vokabeln'].map(s=>button(skillStyle[s][0],'skill',s)).join('')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button(skillStyle.Geschichten[0],'skill','Geschichten')+'<span class="a1-nav-break" aria-hidden="true"></span>'+button('⬅️ Zurück','levels'));
  const icon=skillStyle[next.skill][0].split(' ')[0];
- document.getElementById('message').innerHTML=renderTodayMissionCard({completed:false},{icon,name:next.skill==='Vokabeln'?'Wortschatz':next.skill,minutes:next.minutes,detail:detail[next.skill]});
+ document.getElementById('message').innerHTML=renderTodayMissionCard({completed:false},{icon,name:next.skill==='Vokabeln'?'Wortschatz':next.skill,minutes:next.minutes,detail:next.detail||detail[next.skill]});
 }
 function skill(name){
  const list=activities.filter(a=>a.skill===name);
- render(`A1 · ${name}`,list.length?'<p>Chủ đề: Buổi đầu ở lớp tiếng Đức</p>'+`<p>Đã làm ${list.filter(a=>state[a.id]?.done).length}/${list.length} bài trong phần này.</p>`+list.map(a=>`<p>${button(`${esc(a.title)} · ${a.minutes} phút`,'open',a.id)}</p>`).join(''):'<p>🎧 Góc nghe đang để trống. Khi có audio, bài mới sẽ xuất hiện ở đây.</p>',button('⬅️ Kỹ năng A1','home'));
+ render(`A1 · ${name}`,list.length?''+`<p>Đã làm ${list.filter(a=>state[a.id]?.done).length}/${list.length} bài trong phần này.</p>`+window.KAPI_A1.lessons.map(lesson=>{const items=list.filter(a=>a.lesson===lesson.id);return items.length?`<section class="a1-lesson-group"><h3>${esc(lesson.title)}</h3><p>${esc(lesson.topic)}</p>${items.map(a=>`<p>${button(`${esc(a.title)} · ${a.minutes} phút${state[a.id]?.done?' · ✓':''}`,'open',a.id)}</p>`).join('')}</section>`:'';}).join(''):'<p>🎧 Góc nghe đang để trống. Khi có audio, bài mới sẽ xuất hiện ở đây.</p>',button('⬅️ Kỹ năng A1','home'));
 }
 function open(id){
  const a=activities.find(x=>x.id===id); if(!a)return;
  if(a.chat){
  render(a.title,'<div id="a1-chat-root"></div>',button('⬅️ Lesen','skill','Lesen'));current=a;
- window.KapiA1Chat.mount(document.getElementById('a1-chat-root'),()=>{if(current===a)record({done:true,lastReviewed:new Date().toISOString()});},()=>skill('Lesen'));return;
+ window.KapiA1Chat.mount(document.getElementById('a1-chat-root'),()=>{if(current===a)record({done:true,lastReviewed:new Date().toISOString()});},()=>skill('Lesen'),a.id);return;
  }
  const lines=a.lines.map(([speaker,de])=>`<p class="a1-line"><strong>${esc(speaker?`${speaker}: `:'')}${esc(de)}</strong></p>`).join('');
  let html=`<p>${esc(a.intro||'Đọc tình huống rồi thử trả lời nhé.')}</p>`;
