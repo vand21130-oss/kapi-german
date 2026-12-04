@@ -7,7 +7,7 @@ const require=createRequire(import.meta.url);
 const assessment=require('../lib/a1-assessment.cjs');
 const handler=require('../api/check.js');
 const valid={verdict:'achieved',feedback:'Đủ ý.',corrected:'Ich heiße Linh.',nextStep:'Hỏi tên bạn.',issues:[]};
-function setup(random){const a=app();if(random!==undefined)a.run(`Math.random=()=>${random}`);Object.assign(a.sandbox,{AbortController,FormData});for(const f of ['a1-data.js','a1-chat.js','a1-cafe.js','a1-family.js','a1-market.js','a1-free-time.js','a1.js'])a.run(readFileSync(new URL('../'+f,import.meta.url),'utf8'));a.run("chooseLevel('A1')");a.snapshot=a.run('JSON.stringify(vokabelGruppen)');return a;}
+function setup(random){const a=app();if(random!==undefined)a.run(`Math.random=()=>${random}`);Object.assign(a.sandbox,{AbortController,FormData});for(const f of ['a1-data.js','a1-chat.js','a1-cafe.js','a1-family.js','a1-market.js','a1-free-time.js','a1-home.js','a1.js'])a.run(readFileSync(new URL('../'+f,import.meta.url),'utf8'));a.run("chooseLevel('A1')");a.snapshot=a.run('JSON.stringify(vokabelGruppen)');return a;}
 const click=(a,action,value)=>{let el=a.document.querySelector(`[data-a1="${action}"]${value?`[data-value="${value}"]`:''}`);if(!el&&action==='open'){const item=JSON.parse(a.run('JSON.stringify(KAPI_A1.activities)')).find(x=>x.id===value);a.document.querySelector(`[data-a1="skill"][data-value="${item.skill}"]`).click();el=a.document.querySelector(`[data-a1="open"][data-value="${value}"]`);}el.click();};
 const finishIntro=a=>{while(a.document.querySelector('[data-intro-next]'))a.document.querySelector('[data-intro-next]').click();a.document.querySelector('[data-intro-start]')?.click();};
 const body={mode:'a1_evaluate',level:'A1',taskId:'first-day-write',skill:'schreiben',answer:'Ich heiße Linh.'};
@@ -24,7 +24,7 @@ test('A1 server reuses Gemini, falls back to OpenRouter, and leaves B2 HTML resp
  global.fetch=async()=>{throw new Error('Provider must not run');};r=await invoke({...body,taskId:'missing'});assert.equal(r.status,400);
  }finally{global.fetch=before.fetch;for(const [name,value]of [['GEMINI_API_KEY',before.g],['OPENROUTER_API_KEY',before.o]]){if(value===undefined)delete process.env[name];else process.env[name]=value;}}
 });
-test('A1 has 25 unique activities across five lessons, Hören empty, B2 remains accessible',()=>{const a=setup();assert.equal(a.run('KAPI_A1.activities.length'),25);assert.equal(a.run('new Set(KAPI_A1.activities.map(a=>a.id)).size'),25);click(a,'skill','Hören');assert.match(a.document.getElementById('message').textContent,/đang để trống/);assert.equal(a.document.querySelectorAll('.a1-panel audio').length,0);a.run("chooseLevel('B2')");assert.match(a.document.getElementById('buttons').innerHTML,/chooseLesson/);});
+test('A1 has 30 unique activities across six lessons, Hören empty, B2 remains accessible',()=>{const a=setup();assert.equal(a.run('KAPI_A1.activities.length'),30);assert.equal(a.run('new Set(KAPI_A1.activities.map(a=>a.id)).size'),30);click(a,'skill','Hören');assert.match(a.document.getElementById('message').textContent,/đang để trống/);assert.equal(a.document.querySelectorAll('.a1-panel audio').length,0);a.run("chooseLevel('B2')");assert.match(a.document.getElementById('buttons').innerHTML,/chooseLesson/);});
 test('A1 client sends scoped request, escapes output, saves draft and progress separately',async()=>{const a=setup();let sent;a.sandbox.fetch=async(url,opts)=>{sent={url,body:JSON.parse(opts.body)};return{ok:true,json:async()=>({assessment:{...valid,feedback:'<img src=x onerror=alert(1)>'}})}};click(a,'open','first-day-read');finishIntro(a);click(a,'skill','Lesen');a.run('KapiA1.home()');click(a,'skill','Schreiben');click(a,'open','first-day-write');a.document.getElementById('a1-answer').value='Ich heiße Linh.';click(a,'evaluate');await a.flush();assert.equal(sent.url,'/api/check');assert.deepEqual(sent.body,body);assert.equal(a.document.querySelectorAll('#a1-result img').length,0);assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-write'].done,true);assert.equal(a.run('JSON.stringify(vokabelGruppen)'),a.snapshot);});
 test('A1 failed request preserves draft without completion; late response cannot finish another page',async()=>{const a=setup();click(a,'skill','Schreiben');click(a,'open','first-day-write');a.sandbox.fetch=async()=>({ok:false,status:401});a.document.getElementById('a1-answer').value='Hallo!';click(a,'evaluate');await a.flush();let saved=JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-write'];assert.equal(saved.draft,'Hallo!');assert.equal(saved.done,undefined);assert.match(a.document.getElementById('a1-status').textContent,/đăng nhập/);let finish;a.sandbox.fetch=()=>new Promise(r=>finish=r);click(a,'evaluate');click(a,'skill','Schreiben');finish({ok:true,json:async()=>({assessment:valid})});await a.flush();assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-write'].done,undefined);});
 test('Sprechen uploads audio to existing transcribe endpoint and requires separate assessment',async()=>{const a=setup();click(a,'skill','Sprechen');click(a,'open','first-day-speak');let sent;a.sandbox.fetch=async(url,opts)=>{sent={url,body:opts.body};return{ok:true,json:async()=>({text:'Hallo! Ich heiße Linh.'})};};Object.defineProperty(a.document.getElementById('a1-audio'),'files',{value:[new File(['audio fixture'],'voice.webm',{type:'audio/webm'})]});click(a,'transcribe');await a.flush();assert.equal(sent.url,'/api/transcribe');assert.equal(sent.body.get('audio').name,'voice.webm');assert.equal(a.document.getElementById('a1-answer').value,'Hallo! Ich heiße Linh.');assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-speak'].done,undefined);});
@@ -110,7 +110,7 @@ test('Cafe chat supports both drink branches, own storage, menu and correct reca
  const a=setup();a.sandbox.fetch=()=>{throw new Error('No API in cafe reading');};
  click(a,'open','first-day-read');finishIntro(a);a.document.querySelector('[data-chat-choice="0"]').click();
  const first=a.data.get('kapi.a1.chat.first-day.v1');click(a,'skill','Lesen');
- assert.equal(a.document.querySelectorAll('.a1-lesson-group').length,5);click(a,'open','cafe-read');
+ assert.equal(a.document.querySelectorAll('.a1-lesson-group').length,6);click(a,'open','cafe-read');
  assert.match(a.document.querySelector('.a1-intro').textContent,/Lektion 2/);finishIntro(a);
  assert.match(a.document.querySelector('.a1-cafe-menu').textContent,/Nur Barzahlung/);
  const choose=i=>a.document.querySelector(`[data-chat-choice="${i}"]`).click();
@@ -161,9 +161,9 @@ test('All lessons explain all six intro cards with optional detail and preserve 
 
 test('Family lesson adds five unique activities while Hören remains empty',()=>{
  const a=setup(),data=JSON.parse(a.run('JSON.stringify(KAPI_A1)'));
- assert.equal(data.activities.length,25);assert.equal(new Set(data.activities.map(x=>x.id)).size,25);
- assert.equal(data.lessons.length,5);
- for(const skill of ['Lesen','Sprechen','Schreiben','Vokabeln','Geschichten'])assert.equal(data.activities.filter(x=>x.skill===skill).length,5);
+ assert.equal(data.activities.length,30);assert.equal(new Set(data.activities.map(x=>x.id)).size,30);
+ assert.equal(data.lessons.length,6);
+ for(const skill of ['Lesen','Sprechen','Schreiben','Vokabeln','Geschichten'])assert.equal(data.activities.filter(x=>x.skill===skill).length,6);
  assert.equal(data.activities.filter(x=>x.skill==='Hören').length,0);
  const config=JSON.parse(a.run("JSON.stringify(KAPI_A1_CHATS['family-read'])"));
  function walk(node,turns=0){if(node==='end'){assert.equal(turns,10);return;}assert.ok(turns<10);assert.ok(config.nodes[node]);for(const choice of config.nodes[node].choices){if(choice.next){assert.ok(choice.vi);walk(choice.next,turns+1);}else assert.ok(choice.note);}}
@@ -230,11 +230,11 @@ test('A1 mission button rerolls suggestions, avoids immediate repeats and starts
  a.document.querySelector('.a1-mission-choice [data-a1="open"]').click();assert.match(a.document.querySelector('.a1-panel h2').textContent,new RegExp(item.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
 });
 test('All active activities can be randomly recommended and navigation preserves the chosen card',()=>{
- const seen=new Set(['first-day-read']);for(let n=0;n<24;n++){
- const a=setup(0);a.run(`Math.random=()=>${(n+0.5)/24}`);
+ const seen=new Set(['first-day-read']);for(let n=0;n<29;n++){
+ const a=setup(0);a.run(`Math.random=()=>${(n+0.5)/29}`);
  click(a,'random');seen.add(a.document.querySelector('.a1-mission-choice [data-a1="open"]').dataset.value);
  const selected=a.document.querySelector('.a1-mission-choice [data-a1="open"]').dataset.value;click(a,'skill','Hören');click(a,'home');assert.equal(a.document.querySelector('.a1-mission-choice [data-a1="open"]').dataset.value,selected);
- }assert.equal(seen.size,25);
+ }assert.equal(seen.size,30);
 });
 test('Mission prioritizes unfinished work and falls back to review after completion',()=>{
  const a=setup();a.run('Math.random=()=>0');
@@ -303,7 +303,7 @@ test('Level policies stay distinct and reject unknown levels',()=>{
  assert.match(policy('A1'),/câu ngắn/);assert.match(policy('A2'),/liên kết cơ bản/);assert.match(policy('B1'),/kể trải nghiệm/);assert.match(policy('B2'),/tương tác/);
  assert.throws(()=>policy('C1'));assert.throws(()=>policy('toString'));
  for(const level of ['A1','A2','B1','B2'])assert.match(policy(level),/Không khẳng định “có tiến bộ”/);
- for(const [prefix,lesson] of [['first-day',1],['cafe',2],['family',3],['market',4],['free-time',5]]){
+ for(const [prefix,lesson] of [['first-day',1],['cafe',2],['family',3],['market',4],['free-time',5],['home',6]]){
  const prompt=assessment.prepare({...body,taskId:prefix+'-write'});assert.match(prompt,new RegExp('Lektion '+lesson));assert.match(prompt,/corrected chỉ sửa tối thiểu/);assert.match(prompt,/nextStep tách riêng/);
  }
  assert.throws(()=>assessment.prepare({...body,level:'A2'}));
@@ -379,5 +379,58 @@ test('Free-time story and word quizzes grade locally and provide accessible comi
  const a=setup();a.sandbox.fetch=()=>{throw new Error('Local quiz');};click(a,'open',id);
  if(id.endsWith('story')){const img=a.document.querySelector('.a1-comic img');assert.equal(img.getAttribute('src'),'assets/a1-stories/free-time.png');assert.ok(readFileSync(new URL('../assets/a1-stories/free-time.png',import.meta.url)).length);assert.equal(a.document.querySelector('.a1-comic-text').hasAttribute('open'),false);assert.equal(a.document.querySelector('.a1-translations'),null);}
  const form=a.document.getElementById('a1-quiz');form.reportValidity=()=>true;answers.forEach((value,i)=>form.querySelector(`input[name=q${i}][value="${value}"]`).setAttribute('checked',''));click(a,'quiz');assert.equal((a.document.getElementById('a1-result').textContent.match(/✅/g)||[]).length,answers.length);
+ }
+});
+
+const searchClick=(a,key,value)=>a.document.querySelector(`[data-search-${key}${value===undefined?'':`="${value}"`}]`).click();
+const prepareSearch=a=>{for(let i=0;i<3;i++)searchClick(a,'next');searchClick(a,'start');};
+const findSearch=(a,room,object)=>{if(room)searchClick(a,'room',room);searchClick(a,'object',object);searchClick(a,'continue');};
+test('Home reading follows clues through rooms, saves progress and completes locally',()=>{
+ const a=setup();a.sandbox.fetch=()=>{throw new Error('No home game network');};click(a,'open','home-read');
+ assert.ok(a.document.querySelector('.a1-intro'));assert.equal(a.document.querySelector('[data-search-stage="1"]').disabled,true);assert.equal(a.document.querySelector('[data-search-stage="2"]').disabled,true);
+ searchClick(a,'next');click(a,'skill','Lesen');click(a,'open','home-read');assert.match(a.document.querySelector('.a1-intro-count').textContent,/2\/4/);searchClick(a,'next');searchClick(a,'next');searchClick(a,'start');
+ assert.equal(a.document.querySelectorAll('[data-search-room]').length,3);assert.equal(a.document.querySelector('[data-search-object]'),null);
+ searchClick(a,'room','living');assert.match(a.document.querySelector('.a1-search-feedback').textContent,/in der Küche/);assert.equal(a.document.querySelector('[data-search-object]'),null);
+ searchClick(a,'room','kitchen');searchClick(a,'object','cup');assert.equal(a.document.querySelector('.a1-search-found'),null);assert.match(a.document.querySelector('.a1-search-feedback').textContent,/chiếc bàn/);
+ click(a,'skill','Lesen');click(a,'open','home-read');assert.equal(a.document.querySelector('[data-search-room="kitchen"]').getAttribute('aria-pressed'),'true');
+ searchClick(a,'object','table');assert.ok(a.document.querySelector('.a1-search-found'));assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1')||'{}')['home-read']?.done,undefined);searchClick(a,'continue');
+ searchClick(a,'stage',0);searchClick(a,'stage',1);assert.match(a.document.querySelector('.a1-search header').textContent,/2\/4/);
+ findSearch(a,'living','sofa');findSearch(a,'hall','jacket');assert.equal(a.document.querySelector('[data-search-room]'),null);
+ searchClick(a,'object','left');assert.match(a.document.querySelector('.a1-search-feedback').textContent,/hóa đơn/);assert.equal(a.document.querySelector('.a1-search-found'),null);findSearch(a,null,'right');
+ assert.ok(a.document.querySelector('.a1-recap'));assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['home-read'].done,true);assert.equal(a.document.querySelector('.a1-translations').hasAttribute('open'),false);
+ const answer=(i,j)=>a.document.querySelector(`[data-search-question="${i}"][data-search-answer="${j}"]`).click();answer(0,0);assert.match(a.document.querySelector('.a1-recap').textContent,/phủ định/);answer(0,1);answer(1,0);
+ assert.deepEqual(JSON.parse(a.data.get('kapi.a1.search.home.v1')).answers,[1,0]);click(a,'skill','Lesen');click(a,'open','home-read');assert.equal(a.document.querySelector('[data-search-question="0"]').disabled,true);
+ searchClick(a,'stage',0);searchClick(a,'stage',1);assert.match(a.document.getElementById('a1-search-root').textContent,/Đã tìm thấy/);searchClick(a,'stage',2);searchClick(a,'restart');
+ assert.equal(JSON.parse(a.data.get('kapi.a1.search.home.v1')).solved.length,0);assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['home-read'].done,true);assert.equal(a.run('JSON.stringify(vokabelGruppen)'),a.snapshot);
+});
+test('Home search rejects every wrong room/object and only completes after four clues',()=>{
+ const a=setup();click(a,'open','home-read');prepareSearch(a);
+ for(const [room,object] of [['kitchen','table'],['living','sofa'],['hall','jacket']]){
+ for(const r of ['kitchen','living','hall'])if(r!==room){searchClick(a,'room',r);assert.equal(a.document.querySelector('[data-search-object]'),null);}
+ searchClick(a,'room',room);
+ const ids=[...a.document.querySelectorAll('[data-search-object]')].map(b=>b.dataset.searchObject);
+ for(const id of ids)if(id!==object){searchClick(a,'object',id);assert.equal(a.document.querySelector('.a1-search-found'),null);}
+ searchClick(a,'object',object);assert.ok(a.document.querySelector('.a1-search-found'));searchClick(a,'continue');
+ }
+ searchClick(a,'object','left');assert.equal(a.document.querySelector('.a1-search-found'),null);findSearch(a,null,'right');assert.ok(a.document.querySelector('.a1-recap'));
+});
+test('Home search validates corrupt storage and remains playable if storage is blocked',()=>{
+ for(const stored of ['invalid','null',JSON.stringify({prepared:'true',intro:-2,solved:[true,true,true,true]})]){
+ const a=setup();a.data.set('kapi.a1.search.home.v1',stored);click(a,'open','home-read');assert.ok(a.document.querySelector('.a1-intro'));assert.equal(a.document.querySelector('[data-search-stage="2"]').disabled,true);
+ }
+ const a=setup();a.data.set('kapi.a1.search.home.v1',JSON.stringify({prepared:true,solved:[true,false,true,true],room:'fake',errors:[99,null]}));click(a,'open','home-read');assert.match(a.document.querySelector('.a1-search header').textContent,/2\/4/);assert.equal(a.document.querySelector('[aria-pressed="true"]'),null);
+ a.run('localStorage.setItem=()=>{throw new Error("denied")}');searchClick(a,'room','living');assert.match(a.document.getElementById('a1-search-root').textContent,/Chưa lưu được/);searchClick(a,'object','sofa');assert.ok(a.document.querySelector('.a1-search-found'));
+});
+test('Home assessment uses shared route with lesson scope only on explicit submission',async()=>{
+ for(const [id,skill] of [['home-write','schreiben'],['home-speak','sprechen']]){
+ const a=setup();let sent;a.sandbox.fetch=async(url,opts)=>{sent={url,body:JSON.parse(opts.body)};return{ok:true,json:async()=>({assessment:valid})};};click(a,'open',id);assert.equal(sent,undefined);
+ a.document.getElementById('a1-answer').value='Hallo Lumi! Ich suche meinen Schlüssel.';click(a,'evaluate');await a.flush();assert.equal(sent.url,'/api/check');assert.equal(sent.body.taskId,id);assert.equal(sent.body.skill,skill);assert.match(assessment.prepare(sent.body),/Lektion 6/);assert.match(assessment.prepare(sent.body),/không tự nâng/);
+ }
+});
+test('Home comic and vocabulary grade locally with the approved image and optional translation',()=>{
+ for(const [id,answers] of [['home-words',[0,1,2,0,1,2]],['home-story',[0,1,2]]]){
+ const a=setup();a.sandbox.fetch=()=>{throw new Error('Local only');};click(a,'open',id);
+ if(id==='home-story'){assert.equal(a.document.querySelector('.a1-comic img').getAttribute('src'),'assets/a1-stories/home.png');assert.ok(readFileSync(new URL('../assets/a1-stories/home.png',import.meta.url)).length);assert.equal(a.document.querySelector('.a1-translations'),null);assert.match(a.document.querySelector('.a1-comic-text').textContent,/Ich suche. Er wartet./);}
+ const form=a.document.getElementById('a1-quiz');form.reportValidity=()=>true;answers.forEach((j,i)=>form.querySelector(`input[name=q${i}][value="${j}"]`).setAttribute('checked',''));click(a,'quiz');assert.equal((a.document.getElementById('a1-result').textContent.match(/✅/g)||[]).length,answers.length);
  }
 });
