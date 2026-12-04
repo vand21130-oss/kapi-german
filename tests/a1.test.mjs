@@ -7,7 +7,7 @@ const require=createRequire(import.meta.url);
 const assessment=require('../lib/a1-assessment.cjs');
 const handler=require('../api/check.js');
 const valid={verdict:'achieved',feedback:'Đủ ý.',corrected:'Ich heiße Linh.',nextStep:'Hỏi tên bạn.',issues:[]};
-function setup(random){const a=app();if(random!==undefined)a.run(`Math.random=()=>${random}`);Object.assign(a.sandbox,{AbortController,FormData});for(const f of ['a1-data.js','a1-chat.js','a1-cafe.js','a1-family.js','a1.js'])a.run(readFileSync(new URL('../'+f,import.meta.url),'utf8'));a.run("chooseLevel('A1')");a.snapshot=a.run('JSON.stringify(vokabelGruppen)');return a;}
+function setup(random){const a=app();if(random!==undefined)a.run(`Math.random=()=>${random}`);Object.assign(a.sandbox,{AbortController,FormData});for(const f of ['a1-data.js','a1-chat.js','a1-cafe.js','a1-family.js','a1-market.js','a1.js'])a.run(readFileSync(new URL('../'+f,import.meta.url),'utf8'));a.run("chooseLevel('A1')");a.snapshot=a.run('JSON.stringify(vokabelGruppen)');return a;}
 const click=(a,action,value)=>{let el=a.document.querySelector(`[data-a1="${action}"]${value?`[data-value="${value}"]`:''}`);if(!el&&action==='open'){const item=JSON.parse(a.run('JSON.stringify(KAPI_A1.activities)')).find(x=>x.id===value);a.document.querySelector(`[data-a1="skill"][data-value="${item.skill}"]`).click();el=a.document.querySelector(`[data-a1="open"][data-value="${value}"]`);}el.click();};
 const finishIntro=a=>{while(a.document.querySelector('[data-intro-next]'))a.document.querySelector('[data-intro-next]').click();a.document.querySelector('[data-intro-start]')?.click();};
 const body={mode:'a1_evaluate',level:'A1',taskId:'first-day-write',skill:'schreiben',answer:'Ich heiße Linh.'};
@@ -24,7 +24,7 @@ test('A1 server reuses Gemini, falls back to OpenRouter, and leaves B2 HTML resp
  global.fetch=async()=>{throw new Error('Provider must not run');};r=await invoke({...body,taskId:'missing'});assert.equal(r.status,400);
  }finally{global.fetch=before.fetch;for(const [name,value]of [['GEMINI_API_KEY',before.g],['OPENROUTER_API_KEY',before.o]]){if(value===undefined)delete process.env[name];else process.env[name]=value;}}
 });
-test('A1 has 15 unique activities across three lessons, Hören empty, B2 remains accessible',()=>{const a=setup();assert.equal(a.run('KAPI_A1.activities.length'),15);assert.equal(a.run('new Set(KAPI_A1.activities.map(a=>a.id)).size'),15);click(a,'skill','Hören');assert.match(a.document.getElementById('message').textContent,/đang để trống/);assert.equal(a.document.querySelectorAll('.a1-panel audio').length,0);a.run("chooseLevel('B2')");assert.match(a.document.getElementById('buttons').innerHTML,/chooseLesson/);});
+test('A1 has 20 unique activities across four lessons, Hören empty, B2 remains accessible',()=>{const a=setup();assert.equal(a.run('KAPI_A1.activities.length'),20);assert.equal(a.run('new Set(KAPI_A1.activities.map(a=>a.id)).size'),20);click(a,'skill','Hören');assert.match(a.document.getElementById('message').textContent,/đang để trống/);assert.equal(a.document.querySelectorAll('.a1-panel audio').length,0);a.run("chooseLevel('B2')");assert.match(a.document.getElementById('buttons').innerHTML,/chooseLesson/);});
 test('A1 client sends scoped request, escapes output, saves draft and progress separately',async()=>{const a=setup();let sent;a.sandbox.fetch=async(url,opts)=>{sent={url,body:JSON.parse(opts.body)};return{ok:true,json:async()=>({assessment:{...valid,feedback:'<img src=x onerror=alert(1)>'}})}};click(a,'open','first-day-read');finishIntro(a);click(a,'skill','Lesen');a.run('KapiA1.home()');click(a,'skill','Schreiben');click(a,'open','first-day-write');a.document.getElementById('a1-answer').value='Ich heiße Linh.';click(a,'evaluate');await a.flush();assert.equal(sent.url,'/api/check');assert.deepEqual(sent.body,body);assert.equal(a.document.querySelectorAll('#a1-result img').length,0);assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-write'].done,true);assert.equal(a.run('JSON.stringify(vokabelGruppen)'),a.snapshot);});
 test('A1 failed request preserves draft without completion; late response cannot finish another page',async()=>{const a=setup();click(a,'skill','Schreiben');click(a,'open','first-day-write');a.sandbox.fetch=async()=>({ok:false,status:401});a.document.getElementById('a1-answer').value='Hallo!';click(a,'evaluate');await a.flush();let saved=JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-write'];assert.equal(saved.draft,'Hallo!');assert.equal(saved.done,undefined);assert.match(a.document.getElementById('a1-status').textContent,/đăng nhập/);let finish;a.sandbox.fetch=()=>new Promise(r=>finish=r);click(a,'evaluate');click(a,'skill','Schreiben');finish({ok:true,json:async()=>({assessment:valid})});await a.flush();assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-write'].done,undefined);});
 test('Sprechen uploads audio to existing transcribe endpoint and requires separate assessment',async()=>{const a=setup();click(a,'skill','Sprechen');click(a,'open','first-day-speak');let sent;a.sandbox.fetch=async(url,opts)=>{sent={url,body:opts.body};return{ok:true,json:async()=>({text:'Hallo! Ich heiße Linh.'})};};Object.defineProperty(a.document.getElementById('a1-audio'),'files',{value:[new File(['audio fixture'],'voice.webm',{type:'audio/webm'})]});click(a,'transcribe');await a.flush();assert.equal(sent.url,'/api/transcribe');assert.equal(sent.body.get('audio').name,'voice.webm');assert.equal(a.document.getElementById('a1-answer').value,'Hallo! Ich heiße Linh.');assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['first-day-speak'].done,undefined);});
@@ -110,7 +110,7 @@ test('Cafe chat supports both drink branches, own storage, menu and correct reca
  const a=setup();a.sandbox.fetch=()=>{throw new Error('No API in cafe reading');};
  click(a,'open','first-day-read');finishIntro(a);a.document.querySelector('[data-chat-choice="0"]').click();
  const first=a.data.get('kapi.a1.chat.first-day.v1');click(a,'skill','Lesen');
- assert.equal(a.document.querySelectorAll('.a1-lesson-group').length,3);click(a,'open','cafe-read');
+ assert.equal(a.document.querySelectorAll('.a1-lesson-group').length,4);click(a,'open','cafe-read');
  assert.match(a.document.querySelector('.a1-intro').textContent,/Lektion 2/);finishIntro(a);
  assert.match(a.document.querySelector('.a1-cafe-menu').textContent,/Nur Barzahlung/);
  const choose=i=>a.document.querySelector(`[data-chat-choice="${i}"]`).click();
@@ -146,7 +146,7 @@ test('Cafe vocabulary and story questions grade all correct answers with local f
 });
 
 test('All lessons explain all six intro cards with optional detail and preserve saved progress',()=>{
- for(const id of ['first-day-read','cafe-read','family-read']){
+ for(const id of ['first-day-read','cafe-read','family-read','market-read']){
   const a=setup();a.sandbox.fetch=()=>{throw new Error('Introduction must remain local');};click(a,'skill','Lesen');click(a,'open',id);
   for(let step=0;step<6;step++){
    assert.equal(a.document.querySelectorAll('.a1-intro-note li').length,3);
@@ -161,9 +161,9 @@ test('All lessons explain all six intro cards with optional detail and preserve 
 
 test('Family lesson adds five unique activities while Hören remains empty',()=>{
  const a=setup(),data=JSON.parse(a.run('JSON.stringify(KAPI_A1)'));
- assert.equal(data.activities.length,15);assert.equal(new Set(data.activities.map(x=>x.id)).size,15);
- assert.equal(data.lessons.length,3);
- for(const skill of ['Lesen','Sprechen','Schreiben','Vokabeln','Geschichten'])assert.equal(data.activities.filter(x=>x.skill===skill).length,3);
+ assert.equal(data.activities.length,20);assert.equal(new Set(data.activities.map(x=>x.id)).size,20);
+ assert.equal(data.lessons.length,4);
+ for(const skill of ['Lesen','Sprechen','Schreiben','Vokabeln','Geschichten'])assert.equal(data.activities.filter(x=>x.skill===skill).length,4);
  assert.equal(data.activities.filter(x=>x.skill==='Hören').length,0);
  const config=JSON.parse(a.run("JSON.stringify(KAPI_A1_CHATS['family-read'])"));
  function walk(node,turns=0){if(node==='end'){assert.equal(turns,10);return;}assert.ok(turns<10);assert.ok(config.nodes[node]);for(const choice of config.nodes[node].choices){if(choice.next){assert.ok(choice.vi);walk(choice.next,turns+1);}else assert.ok(choice.note);}}
@@ -230,11 +230,11 @@ test('A1 mission button rerolls suggestions, avoids immediate repeats and starts
  a.document.querySelector('.a1-mission-choice [data-a1="open"]').click();assert.match(a.document.querySelector('.a1-panel h2').textContent,new RegExp(item.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
 });
 test('All active activities can be randomly recommended and navigation preserves the chosen card',()=>{
- const seen=new Set(['first-day-read']);for(let n=0;n<14;n++){
- const a=setup(0);a.run(`Math.random=()=>${(n+0.5)/14}`);
+ const seen=new Set(['first-day-read']);for(let n=0;n<19;n++){
+ const a=setup(0);a.run(`Math.random=()=>${(n+0.5)/19}`);
  click(a,'random');seen.add(a.document.querySelector('.a1-mission-choice [data-a1="open"]').dataset.value);
  const selected=a.document.querySelector('.a1-mission-choice [data-a1="open"]').dataset.value;click(a,'skill','Hören');click(a,'home');assert.equal(a.document.querySelector('.a1-mission-choice [data-a1="open"]').dataset.value,selected);
- }assert.equal(seen.size,15);
+ }assert.equal(seen.size,20);
 });
 test('Mission prioritizes unfinished work and falls back to review after completion',()=>{
  const a=setup();a.run('Math.random=()=>0');
@@ -245,4 +245,55 @@ test('Mission prioritizes unfinished work and falls back to review after complet
  a.run(`localStorage.setItem('kapi.a1.progress.v1',JSON.stringify(Object.fromEntries(KAPI_A1.activities.map(x=>[x.id,{done:true}]))))`);
  a.run(readFileSync(new URL('../a1.js',import.meta.url),'utf8'));a.run('KapiA1.home()');
  assert.ok(a.document.querySelector('.a1-mission-choice [data-a1="open"]'));
+});
+
+test('Market graph has ten turns on every path with explanations and no missing destinations',()=>{
+ const a=setup(),config=JSON.parse(a.run("JSON.stringify(KAPI_A1_CHATS['market-read'])"));
+ const paths=[];
+ function walk(node,path=[]){if(node==='end'){assert.equal(path.length,10);paths.push(path);return;}assert.ok(path.length<10);assert.ok(config.nodes[node]);for(const [i,c] of config.nodes[node].choices.entries()){if(c.next){assert.ok(c.vi);walk(c.next,[...path,[node,i]]);}else assert.ok(c.note);}}
+ walk(config.start);assert.equal(paths.length,4); // two fruit choices × two payment methods
+ assert.equal(config.menu.caption,'Preise am Obst- und Brotstand');
+});
+test('Market branches resume, preserve earlier lessons, accept both payments and recap locally',()=>{
+ for(const fruit of [0,1])for(const payment of [0,1]){
+ const a=setup();a.sandbox.fetch=()=>{throw new Error('Market reading must not call API');};
+ click(a,'open','family-read');finishIntro(a);a.document.querySelector('[data-chat-choice="1"]').click();const family=a.data.get('kapi.a1.chat.family.v1');
+ click(a,'skill','Lesen');click(a,'open','market-read');assert.ok(a.document.querySelector('.a1-intro'));finishIntro(a);
+ assert.match(a.document.querySelector('.a1-cafe-menu caption').textContent,/Obst/);assert.doesNotMatch(a.document.querySelector('.a1-cafe-menu').textContent,/Getränke & Kuchen/);
+ const choose=i=>a.document.querySelector(`[data-chat-choice="${i}"]`).click();
+ choose(0);assert.match(a.document.querySelector('.a1-chat-note').textContent,/Milch/);assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,'list');
+ for(const i of [1,fruit,2])choose(i);
+ click(a,'skill','Lesen');click(a,'open','market-read');assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,fruit===0?'priceApples':'pricePears');
+ const saved=a.data.get('kapi.a1.chat.market.v1');a.document.querySelector('[data-lesson-stage="0"]').click();a.document.querySelector('[data-lesson-stage="1"]').click();assert.equal(a.data.get('kapi.a1.chat.market.v1'),saved);
+ for(const i of [fruit,1,0,2,1,payment,1])choose(i);
+ assert.equal(JSON.parse(a.data.get('kapi.a1.chat.market.v1')).turns.length,10);assert.ok(a.document.querySelector('.a1-recap-mistakes'));
+ assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))['market-read'].done,true);assert.equal(a.data.get('kapi.a1.chat.family.v1'),family);
+ a.document.querySelector('[data-recap-question="0"][data-recap-answer="0"]').click();assert.match(a.document.querySelector('.a1-recap').textContent,/Chưa đúng/);
+ a.document.querySelector('[data-recap-question="0"][data-recap-answer="2"]').click();a.document.querySelector('[data-recap-question="1"][data-recap-answer="0"]').click();
+ assert.deepEqual(JSON.parse(a.data.get('kapi.a1.chat.market.v1')).recap,[2,0]);
+ assert.equal(a.run('JSON.stringify(vokabelGruppen)'),a.snapshot);
+ a.document.querySelector('[data-chat-restart]').click();assert.equal(a.document.querySelector('[data-chat-node]').dataset.chatNode,'list');
+ }
+});
+test('Market speaking and writing use scoped shared API only when submitted',async()=>{
+ for(const [id,skill] of [['market-write','schreiben'],['market-speak','sprechen']]){
+ const a=setup();let sent;a.sandbox.fetch=async(url,opts)=>{sent={url,body:JSON.parse(opts.body)};return{ok:true,json:async()=>({assessment:valid})};};
+ click(a,'open',id);assert.equal(sent,undefined);
+ a.document.getElementById('a1-answer').value='Hallo! Wir brauchen drei Birnen und ein Brot.';click(a,'evaluate');await a.flush();
+ assert.equal(sent.url,'/api/check');assert.equal(sent.body.taskId,id);assert.equal(sent.body.skill,skill);assert.match(assessment.prepare(sent.body),/hai loại thực phẩm/);
+ assert.throws(()=>assessment.prepare({...sent.body,skill:skill==='sprechen'?'schreiben':'sprechen'}));assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))[id].done,true);
+ }
+});
+test('Market quizzes show error explanations, grade correct answers, and load corrected comic',()=>{
+ for(const [id,answers] of [['market-words',[1,2,0,1,2,0,1,2]],['market-story',[0,1,2,0]]]){
+ const a=setup();a.sandbox.fetch=()=>{throw new Error('No quiz API');};click(a,'open',id);
+ if(id==='market-story'){
+ const img=a.document.querySelector('.a1-comic img');assert.equal(img.getAttribute('src'),'assets/a1-stories/market.png');assert.equal(img.closest('a').getAttribute('href'),img.getAttribute('src'));
+ assert.equal(a.document.querySelector('.a1-comic-text').hasAttribute('open'),false);assert.equal(a.document.querySelector('.a1-translations'),null);assert.ok(readFileSync(new URL('../assets/a1-stories/market.png',import.meta.url)).length>0);
+ }
+ const form=a.document.getElementById('a1-quiz');form.reportValidity=()=>true;
+ answers.forEach((v,i)=>form.querySelector(`input[name=q${i}][value="${(v+1)%3}"]`).setAttribute('checked',''));click(a,'quiz');assert.equal((a.document.getElementById('a1-result').textContent.match(/✅/g)||[]).length,0);
+ form.querySelectorAll('input').forEach(x=>x.removeAttribute('checked'));answers.forEach((v,i)=>form.querySelector(`input[name=q${i}][value="${v}"]`).setAttribute('checked',''));click(a,'quiz');assert.equal((a.document.getElementById('a1-result').textContent.match(/✅/g)||[]).length,answers.length);
+ assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))[id].done,true);
+ }
 });
