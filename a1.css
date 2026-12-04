@@ -55,3 +55,7 @@
 .a1-search [data-search-object="table"] .a1-search-icon{position:relative;display:block;width:62px;height:42px;border-top:9px solid #98764e;margin-top:10px;transform:rotate(-2deg)}
 .a1-search [data-search-object="table"] .a1-search-icon::before,.a1-search [data-search-object="table"] .a1-search-icon::after{content:"";position:absolute;top:0;width:7px;height:34px;background:#98764e}.a1-search [data-search-object="table"] .a1-search-icon::before{left:5px}.a1-search [data-search-object="table"] .a1-search-icon::after{right:5px}
 .a1-search [data-search-object="left"] .a1-search-icon,.a1-search [data-search-object="right"] .a1-search-icon{display:block;width:56px;height:50px;background:repeating-linear-gradient(130deg,#5c6d4322 0 1px,transparent 1px 4px),#aabb85;border:2px dashed #68734d;border-top:5px solid #68734d;border-radius:2px 2px 18px 18px}
+
+/* Article colours supplement explicit written labels; never carry meaning alone. */
+.a1-article{display:inline-block;padding:0 .3em;border-radius:.3em;font-weight:800}.a1-article-der{color:#174c73;background:#dbeaf4}.a1-article-die{color:#7d2a4d;background:#f7dce6}.a1-article-das{color:#365922;background:#e1eccf}
+.a1-core-check{margin-top:22px;text-align:left;border:2px dashed #a88d59;border-radius:14px;padding:16px}.a1-core-check legend{font-size:1rem;font-weight:700}.a1-core-check button{margin:6px!important;font-size:1rem!important}.a1-core-check button[aria-pressed=true]{outline:3px solid #566f35;outline-offset:2px}.a1-core-check p{font-size:1rem;line-height:1.7}

@@ -383,12 +383,12 @@ test('Free-time story and word quizzes grade locally and provide accessible comi
 });
 
 const searchClick=(a,key,value)=>a.document.querySelector(`[data-search-${key}${value===undefined?'':`="${value}"`}]`).click();
-const prepareSearch=a=>{for(let i=0;i<3;i++)searchClick(a,'next');searchClick(a,'start');};
+const prepareSearch=a=>{for(let i=0;i<6;i++)searchClick(a,'next');searchClick(a,'start');};
 const findSearch=(a,room,object)=>{if(room)searchClick(a,'room',room);searchClick(a,'object',object);searchClick(a,'continue');};
 test('Home reading follows clues through rooms, saves progress and completes locally',()=>{
  const a=setup();a.sandbox.fetch=()=>{throw new Error('No home game network');};click(a,'open','home-read');
  assert.ok(a.document.querySelector('.a1-intro'));assert.equal(a.document.querySelector('[data-search-stage="1"]').disabled,true);assert.equal(a.document.querySelector('[data-search-stage="2"]').disabled,true);
- searchClick(a,'next');click(a,'skill','Lesen');click(a,'open','home-read');assert.match(a.document.querySelector('.a1-intro-count').textContent,/2\/4/);searchClick(a,'next');searchClick(a,'next');searchClick(a,'start');
+ searchClick(a,'next');click(a,'skill','Lesen');click(a,'open','home-read');assert.match(a.document.querySelector('.a1-intro-count').textContent,/2\/7/);for(let i=0;i<5;i++)searchClick(a,'next');searchClick(a,'start');
  assert.equal(a.document.querySelectorAll('[data-search-room]').length,3);assert.equal(a.document.querySelector('[data-search-object]'),null);
  searchClick(a,'room','living');assert.match(a.document.querySelector('.a1-search-feedback').textContent,/in der Küche/);assert.equal(a.document.querySelector('[data-search-object]'),null);
  searchClick(a,'room','kitchen');searchClick(a,'object','cup');assert.equal(a.document.querySelector('.a1-search-found'),null);assert.match(a.document.querySelector('.a1-search-feedback').textContent,/chiếc bàn/);
@@ -433,4 +433,31 @@ test('Home comic and vocabulary grade locally with the approved image and option
  if(id==='home-story'){assert.equal(a.document.querySelector('.a1-comic img').getAttribute('src'),'assets/a1-stories/home.png');assert.ok(readFileSync(new URL('../assets/a1-stories/home.png',import.meta.url)).length);assert.equal(a.document.querySelector('.a1-translations'),null);assert.match(a.document.querySelector('.a1-comic-text').textContent,/Ich suche. Er wartet./);}
  const form=a.document.getElementById('a1-quiz');form.reportValidity=()=>true;answers.forEach((j,i)=>form.querySelector(`input[name=q${i}][value="${j}"]`).setAttribute('checked',''));click(a,'quiz');assert.equal((a.document.getElementById('a1-result').textContent.match(/✅/g)||[]).length,answers.length);
  }
+});
+
+
+test('Home grammar teaches core before vocabulary and each card gives local answer explanations',()=>{
+ const a=setup();a.sandbox.fetch=()=>{throw new Error('Core checks are local');};click(a,'open','home-read');
+ const answers=[1,2,0,1,2,0,1];
+ const concepts=[/mạo từ xác định/,/không phải giới tính/,/mein hay meine/,/số nhiều/,/Gắn từ vựng/,/Dativ/,/Akkusativ/];
+ for(let i=0;i<7;i++){
+  const panel=a.document.querySelector('.a1-intro-card');assert.match(panel.textContent,concepts[i]);
+  const pick=n=>a.document.querySelector(`[data-core-choice="${n}"]`).click();pick((answers[i]+1)%3);
+  assert.match(a.document.querySelector('.a1-core-check [role=status]').textContent,/Mình thử lại/);pick(answers[i]);
+  assert.match(a.document.querySelector('.a1-core-check [role=status]').textContent,/Đúng rồi/);
+  if(i<6){assert.equal(a.document.querySelector('[data-search-start]'),null);searchClick(a,'next');}
+ }
+ assert.equal(a.document.querySelector('[data-search-stage="1"]').disabled,true);
+ assert.deepEqual(JSON.parse(a.data.get('kapi.a1.search.home.v1')).checks,answers);
+ click(a,'skill','Lesen');click(a,'open','home-read');assert.match(a.document.querySelector('.a1-core-check [role=status]').textContent,/Đúng rồi/);
+ searchClick(a,'start');assert.ok(a.document.querySelector('.a1-search'));searchClick(a,'stage',0);assert.match(a.document.querySelector('.a1-intro-count').textContent,/7\/7/);
+});
+test('Expanded home introduction preserves legacy game progress and maps old reference cards',()=>{
+ for(const [old,index] of [[0,0],[1,4],[2,5],[3,6]]){
+ const a=setup();a.data.set('kapi.a1.search.home.v1',JSON.stringify({intro:old,prepared:true,solved:[true,true],room:'hall'}));
+ click(a,'open','home-read');assert.match(a.document.querySelector('.a1-search header').textContent,/3\/4/);
+ searchClick(a,'stage',0);assert.match(a.document.querySelector('.a1-intro-count').textContent,new RegExp(`${index+1}/7`));
+ searchClick(a,'stage',1);assert.match(a.document.querySelector('.a1-search header').textContent,/3\/4/);
+ }
+ const a=setup();a.data.set('kapi.a1.search.home.v1',JSON.stringify({introVersion:2,intro:999,checks:[999,'1',null]}));click(a,'open','home-read');assert.match(a.document.querySelector('.a1-intro-count').textContent,/1\/7/);assert.equal(a.document.querySelector('.a1-core-check [aria-pressed=true]'),null);
 });
