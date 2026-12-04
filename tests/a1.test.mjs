@@ -297,3 +297,31 @@ test('Market quizzes show error explanations, grade correct answers, and load co
  assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1'))[id].done,true);
  }
 });
+
+test('Level policies stay distinct and reject unknown levels',()=>{
+ const {policy}=require('../lib/assessment-policy.cjs');
+ assert.match(policy('A1'),/câu ngắn/);assert.match(policy('A2'),/liên kết cơ bản/);assert.match(policy('B1'),/kể trải nghiệm/);assert.match(policy('B2'),/tương tác/);
+ assert.throws(()=>policy('C1'));assert.throws(()=>policy('toString'));
+ for(const level of ['A1','A2','B1','B2'])assert.match(policy(level),/Không khẳng định “có tiến bộ”/);
+ for(const [prefix,lesson] of [['first-day',1],['cafe',2],['family',3],['market',4]]){
+ const prompt=assessment.prepare({...body,taskId:prefix+'-write'});assert.match(prompt,new RegExp('Lektion '+lesson));assert.match(prompt,/corrected chỉ sửa tối thiểu/);assert.match(prompt,/nextStep tách riêng/);
+ }
+ assert.throws(()=>assessment.prepare({...body,level:'A2'}));
+});
+test('A1 feedback opens warmly for either verdict and separates correction from next step',async()=>{
+ for(const verdict of ['achieved','practice']){
+ const a=setup();a.sandbox.fetch=async()=>({ok:true,json:async()=>({assessment:{...valid,verdict,corrected:'Ich brauche Brot.',nextStep:'Thêm số lượng.'}})});
+ click(a,'open','market-write');a.document.getElementById('a1-answer').value='Ich brauchen Brot.';click(a,'evaluate');await a.flush();
+ const feedback=a.document.getElementById('a1-result').textContent;assert.ok(feedback.startsWith('🌿 Bạn viết xong rồi!'));
+ assert.match(feedback,/Bài của bạn sau khi sửa: Ich brauche Brot./);assert.match(feedback,/Gợi ý cho bước tiếp theo: Thêm số lượng./);assert.doesNotMatch(feedback,/Có tiến bộ|Câu gợi ý:/);
+ }
+});
+test('B2 requests retain their rubric and format while receiving warmer tone, regardless of client level',async()=>{
+ const previous={fetch:global.fetch,key:process.env.GEMINI_API_KEY};process.env.GEMINI_API_KEY='test';const requests=[];
+ try{
+ global.fetch=async(url,opts)=>{requests.push(JSON.stringify(JSON.parse(opts.body)));return{ok:true,text:async()=>JSON.stringify({output_text:'<p>Nhận xét B2</p>'})};};
+ const write=await invoke({mode:'schreiben',level:'A1',text:'Mein Beitrag.',thema:'Test'});assert.equal(write.status,200);
+ assert.match(requests.at(-1),/TRÌNH ĐỘ B2/);assert.match(requests.at(-1),/Aufbau\/Kohärenz/);assert.match(requests.at(-1),/CHALLENGE/);assert.match(requests.at(-1),/Bạn viết xong rồi/);assert.doesNotMatch(requests.at(-1),/Phạm vi đã học/);
+ const speak=await invoke({mode:'sprechen',transcript:'Mein Vortrag.',thema:'Test'});assert.equal(speak.status,200);assert.match(requests.at(-1),/TRÌNH ĐỘ B2/);assert.match(requests.at(-1),/Bạn đã gửi bài nói rồi/);
+ }finally{global.fetch=previous.fetch;if(previous.key===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=previous.key;}
+});

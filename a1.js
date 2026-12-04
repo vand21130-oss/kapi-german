@@ -76,7 +76,7 @@ async function request(url,body){
  }else{
  const r=data.assessment;
  if(!r||!['achieved','practice'].includes(r.verdict)||!['feedback','corrected','nextStep'].every(k=>typeof r[k]==='string')||!Array.isArray(r.issues)||!r.issues.every(x=>x&&['original','correction','why'].every(k=>typeof x[k]==='string')))throw new Error('Phiếu chấm chưa đầy đủ. Câu trả lời vẫn được giữ lại.');
- document.getElementById('a1-result').textContent=[r.verdict==='achieved'?'✅ Đã truyền đạt được ý chính':'🌱 Luyện thêm một chút',r.feedback,'Câu gợi ý: '+r.corrected,...r.issues.map(x=>`${x.original} → ${x.correction}\n${x.why}`),'Thử tiếp: '+r.nextStep].join('\n\n');
+ document.getElementById('a1-result').textContent=[current.kind==='sprechen'?'🌿 Bạn đã gửi bài nói rồi! Mình cùng xem lại nhé.':'🌿 Bạn viết xong rồi! Để mình giúp bạn kiểm tra nhé.',r.feedback,r.verdict==='achieved'?'✅ Bạn đã truyền đạt được ý chính.':'🌱 Mình cùng hoàn thiện thêm một chút nhé.','Bài của bạn sau khi sửa: '+r.corrected,...r.issues.map(x=>`${x.original} → ${x.correction}\n${x.why}`),'Gợi ý cho bước tiếp theo: '+r.nextStep].join('\n\n');
  record({done:true,assessment:r,lastReviewed:new Date().toISOString()}); status.textContent='Đã nhận phiếu chấm A1.';
  }
  }catch(e){if(token===generation&&current===a)status.textContent=e.name==='AbortError'?'Chờ hơi lâu rồi. Câu trả lời vẫn còn, cậu thử lại nhé.':e.message;}
