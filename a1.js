@@ -43,6 +43,11 @@ function skill(name){
 }
 function open(id){
  const a=activities.find(x=>x.id===id); if(!a)return;
+ if(a.game==='planner'){
+ render(a.title,'<div id="a1-planner-root"></div>',button('⬅️ Lesen','skill','Lesen'));current=a;
+ document.querySelector('.a1-panel').dataset.skill='Lesen';
+ window.KapiA1Planner.mount(document.getElementById('a1-planner-root'),()=>{if(current===a)record({done:true,lastReviewed:new Date().toISOString()});},()=>skill('Lesen'));return;
+ }
  if(a.chat){
  render(a.title,'<div id="a1-chat-root"></div>',button('⬅️ Lesen','skill','Lesen'));current=a;
  window.KapiA1Chat.mount(document.getElementById('a1-chat-root'),()=>{if(current===a)record({done:true,lastReviewed:new Date().toISOString()});},()=>skill('Lesen'),a.id);return;
