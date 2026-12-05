@@ -3,7 +3,7 @@
 'use strict';
 const KEY='kapi.a1.search.home.v1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cards=[
+let cards=[
  {
   "title": "Lõi đầu tiên: danh từ và mạo từ",
   "pairs": [
@@ -22,7 +22,7 @@ const cards=[
    "Ở dạng số ít đang học (dạng gọi tên/chủ ngữ): der đi với giống đực, die với giống cái, das với giống trung. Học cả cụm der Tisch, không chỉ Tisch."
   ],
   "more": [
-   "Ví dụ: Das ist ein Tisch. Der Tisch ist hier. Câu đầu giới thiệu một chiếc bàn; câu sau nói đến chiếc bàn ấy. ein/eine sẽ được luyện riêng, hôm nay tập trung der/die/das.",
+   "Ví dụ: Das ist ein Tisch. Der Tisch ist hier. Câu đầu giới thiệu một chiếc bàn; câu sau nói đến chiếc bàn ấy. Mình đã gặp ein/eine ở bài gọi món; ở đây nối lại với mạo từ xác định der/die/das.",
    "Mạo từ có thể đổi theo vai trò trong câu. Bảng der/die/das ở đây là dạng cơ bản, không phải quy tắc giữ nguyên trong mọi câu."
   ],
   "quiz": {
@@ -257,6 +257,7 @@ const cards=[
   }
  }
 ];
+cards=window.KapiA1Grammar.enhance(cards,'home');
 const rooms=[
  {id:'kitchen',label:'die Küche',icon:'☕',objects:[['table','der Tisch',''],['cup','die Tasse','☕'],['chair','der Stuhl','🪑']]},
  {id:'living',label:'das Wohnzimmer',icon:'🛋️',objects:[['sofa','das Sofa','🛋️'],['book','das Buch','📖'],['lamp','die Lampe','💡']]},
@@ -277,8 +278,8 @@ function mount(root,onComplete,onExit){
  let raw={};try{raw=JSON.parse(localStorage.getItem(KEY))||{};}catch{}
  const int=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max;
  const oldIntro=[0,4,5,6];
- const state={introVersion:2,intro:raw.introVersion===2?(int(raw.intro,cards.length-1)?raw.intro:0):(int(raw.intro,3)?oldIntro[raw.intro]:0),checks:[],prepared:raw.prepared===true,solved:[],room:'',errors:[],answers:[]};
- if(raw.introVersion===2&&Array.isArray(raw.checks))state.checks=cards.map((c,i)=>int(raw.checks[i],c.quiz.options.length-1)?raw.checks[i]:null);
+ const state={introVersion:3,intro:[2,3].includes(raw.introVersion)?(int(raw.intro,cards.length-1)?raw.intro:0):(int(raw.intro,3)?oldIntro[raw.intro]:0),checks:[],prepared:raw.prepared===true,solved:[],room:'',errors:[],answers:[]};
+ if(raw.introVersion===3&&Array.isArray(raw.checks))state.checks=cards.map((c,i)=>int(raw.checks[i],c.quiz.options.length-1)?raw.checks[i]:null);
  if(state.prepared&&Array.isArray(raw.solved))for(let i=0;i<4&&raw.solved[i]===true;i++)state.solved.push(true);
  if(state.prepared&&rooms.some(r=>r.id===raw.room))state.room=raw.room;
  if(Array.isArray(raw.errors))state.errors=[...new Set(raw.errors.filter(n=>int(n,3)))];
@@ -286,7 +287,7 @@ function mount(root,onComplete,onExit){
  let stage=state.prepared?(state.solved.length===4?2:1):0,notice='',storage='',found=false;
  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{storage='Chưa lưu được tiến độ. Cậu vẫn có thể chơi tiếp trong trang này.';}}
  const button=(label,attrs='',disabled=false)=>`<button type="button" class="btn-kapi btn-reading" ${attrs}${disabled?' disabled':''}>${label}</button>`;
- function intro(){const c=cards[state.intro];return `<div class="a1-intro"><p>Lektion 6 · Wo ist mein Schlüssel?</p><p>Đọc manh mối, ghé từng phòng và tìm chìa khóa cùng Kapi. Không giới hạn thời gian.</p><article class="a1-intro-card" data-tone="${state.intro%3}"><p class="a1-intro-count">Thẻ ${state.intro+1}/${cards.length}</p><h3>${esc(c.title)}</h3><dl>${c.pairs.map(([de,vi])=>`<dt lang="de">${articleText(de)}</dt><dd>${esc(vi)}</dd>`).join('')}</dl><div class="a1-intro-note"><ul>${c.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div><details class="a1-intro-more"><summary>Hiểu thêm một chút</summary>${c.more.map(t=>`<p>${esc(t)}</p>`).join('')}</details><fieldset class="a1-core-check"><legend>Thử ngay: ${esc(c.quiz.q)}</legend>${c.quiz.options.map((o,i)=>button(esc(o),`data-core-choice="${i}" aria-pressed="${state.checks[state.intro]===i}"`)).join('')}<p role="status">${Number.isInteger(state.checks[state.intro])?(state.checks[state.intro]===c.quiz.answer?'✓ Đúng rồi! ':'Mình thử lại nhé. ')+esc(c.quiz.why):'Chọn một đáp án để xem giải thích.'}</p></fieldset></article><div class="a1-intro-actions">${button('Thẻ trước','data-search-prev',state.intro===0)}${state.intro<cards.length-1?button('Thẻ tiếp','data-search-next'):button('Vào căn hộ','data-search-start')}</div></div>`;}
+ function intro(){const c=cards[state.intro];return `<div class="a1-intro"><p>Lektion 6 · Wo ist mein Schlüssel?</p><p>Đọc manh mối, ghé từng phòng và tìm chìa khóa cùng Kapi. Không giới hạn thời gian.</p><article class="a1-intro-card" data-tone="${state.intro%3}"><p class="a1-intro-count">Thẻ ${state.intro+1}/${cards.length}</p><h3>${esc(c.title)}</h3>${window.KapiA1Grammar.scene(c)}<dl>${c.pairs.map(([de,vi])=>`<dt lang="de">${articleText(de)}</dt><dd>${esc(vi)}</dd>`).join('')}</dl><div class="a1-intro-note"><ul>${c.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div><details class="a1-intro-more"><summary>Hiểu thêm một chút</summary>${c.more.map(t=>`<p>${esc(t)}</p>`).join('')}</details>${state.intro===1?window.KapiA1Grammar.shelf():''}<fieldset class="a1-core-check"><legend>Thử ngay: ${esc(c.quiz.q)}</legend>${c.quiz.options.map((o,i)=>button(esc(o),`data-core-choice="${i}" aria-pressed="${state.checks[state.intro]===i}"`)).join('')}<p role="status">${Number.isInteger(state.checks[state.intro])?(state.checks[state.intro]===c.quiz.answer?'✓ Đúng rồi! ':'Mình thử lại nhé. ')+esc(c.quiz.why):'Chọn một đáp án để xem giải thích.'}</p></fieldset></article><div class="a1-intro-actions">${button('Thẻ trước','data-search-prev',state.intro===0)}${state.intro<cards.length-1?button('Thẻ tiếp','data-search-next'):button('Vào căn hộ','data-search-start')}</div></div>`;}
  function practice(){
  if(state.solved.length===4)return `<h3>Đã tìm thấy chìa khóa!</h3><p lang="de">Hier ist mein Schlüssel. Danke, Lumi!</p>${button('Xem chốt bài','data-search-stage="2"')}`;
  const n=state.solved.length,c=clues[n],room=rooms.find(r=>r.id===state.room);

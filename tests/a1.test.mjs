@@ -7,7 +7,7 @@ const require=createRequire(import.meta.url);
 const assessment=require('../lib/a1-assessment.cjs');
 const handler=require('../api/check.js');
 const valid={verdict:'achieved',feedback:'Đủ ý.',corrected:'Ich heiße Linh.',nextStep:'Hỏi tên bạn.',issues:[]};
-function setup(random){const a=app();if(random!==undefined)a.run(`Math.random=()=>${random}`);Object.assign(a.sandbox,{AbortController,FormData});for(const f of ['a1-data.js','a1-chat.js','a1-cafe.js','a1-family.js','a1-market.js','a1-free-time.js','a1-home.js','a1.js'])a.run(readFileSync(new URL('../'+f,import.meta.url),'utf8'));a.run("chooseLevel('A1')");a.snapshot=a.run('JSON.stringify(vokabelGruppen)');return a;}
+function setup(random){const a=app();if(random!==undefined)a.run(`Math.random=()=>${random}`);Object.assign(a.sandbox,{AbortController,FormData});for(const f of ['a1-data.js','a1-grammar.js','a1-chat.js','a1-cafe.js','a1-family.js','a1-market.js','a1-free-time.js','a1-home.js','a1.js'])a.run(readFileSync(new URL('../'+f,import.meta.url),'utf8'));a.run("chooseLevel('A1')");a.snapshot=a.run('JSON.stringify(vokabelGruppen)');return a;}
 const click=(a,action,value)=>{let el=a.document.querySelector(`[data-a1="${action}"]${value?`[data-value="${value}"]`:''}`);if(!el&&action==='open'){const item=JSON.parse(a.run('JSON.stringify(KAPI_A1.activities)')).find(x=>x.id===value);a.document.querySelector(`[data-a1="skill"][data-value="${item.skill}"]`).click();el=a.document.querySelector(`[data-a1="open"][data-value="${value}"]`);}el.click();};
 const finishIntro=a=>{while(a.document.querySelector('[data-intro-next]'))a.document.querySelector('[data-intro-next]').click();a.document.querySelector('[data-intro-start]')?.click();};
 const body={mode:'a1_evaluate',level:'A1',taskId:'first-day-write',skill:'schreiben',answer:'Ich heiße Linh.'};
@@ -438,8 +438,8 @@ test('Home comic and vocabulary grade locally with the approved image and option
 
 test('Home grammar teaches core before vocabulary and each card gives local answer explanations',()=>{
  const a=setup();a.sandbox.fetch=()=>{throw new Error('Core checks are local');};click(a,'open','home-read');
- const answers=[1,2,0,1,2,0,1];
- const concepts=[/mạo từ xác định/,/không phải giới tính/,/mein hay meine/,/số nhiều/,/Gắn từ vựng/,/Dativ/,/Akkusativ/];
+ const answers=[1,2,0,1,2,1,1];
+ const concepts=[/mạo từ xác định/,/nhãn từ điển/i,/chọn gốc rồi chọn đuôi/,/số nhiều/,/Xếp đồ có nhãn/,/Dativ/,/Akkusativ/];
  for(let i=0;i<7;i++){
   const panel=a.document.querySelector('.a1-intro-card');assert.match(panel.textContent,concepts[i]);
   const pick=n=>a.document.querySelector(`[data-core-choice="${n}"]`).click();pick((answers[i]+1)%3);
@@ -460,4 +460,50 @@ test('Expanded home introduction preserves legacy game progress and maps old ref
  searchClick(a,'stage',1);assert.match(a.document.querySelector('.a1-search header').textContent,/3\/4/);
  }
  const a=setup();a.data.set('kapi.a1.search.home.v1',JSON.stringify({introVersion:2,intro:999,checks:[999,'1',null]}));click(a,'open','home-read');assert.match(a.document.querySelector('.a1-intro-count').textContent,/1\/7/);assert.equal(a.document.querySelector('.a1-core-check [aria-pressed=true]'),null);
+});
+
+test('Every introduction teaches through a scene and a retryable local check before practice',()=>{
+ const lessons=[['first-day-read',[1,0,2,1,2,0]],['cafe-read',[1,2,0,1,0,2]],['family-read',[1,2,0,1,0,2]],['market-read',[1,2,0,1,2,0]],['free-time-read',[1,2,0,1]]];
+ for(const [id,answers] of lessons){const a=setup();a.sandbox.fetch=()=>{throw new Error('Grammar must stay local');};click(a,'open',id);
+ for(let i=0;i<answers.length;i++){
+  assert.ok(a.document.querySelector('.a1-grammar-scene img'));
+  const check=a.document.querySelector('[data-grammar]');assert.ok(check);
+  check.querySelector(`[data-grammar-choice="${(answers[i]+1)%3}"]`).click();assert.match(check.querySelector('[role=status]').textContent,/xem lại/);
+  check.querySelector(`[data-grammar-choice="${answers[i]}"]`).click();assert.match(check.querySelector('[role=status]').textContent,/Đúng rồi/);
+  assert.equal(check.querySelectorAll('[aria-pressed="true"]').length,1);
+  if(i<answers.length-1)a.document.querySelector(id==='free-time-read'?'[data-planner-next]':'[data-intro-next]').click();
+ }
+ const key=id==='free-time-read'?'free-time':id;
+ assert.deepEqual(JSON.parse(a.data.get('kapi.a1.grammar.v1'))[key],answers);
+ click(a,'skill','Lesen');click(a,'open',id);assert.match(a.document.querySelector('[data-grammar] [role=status]').textContent,/Đúng rồi/);
+ assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1')||'{}')[id]?.done,undefined);
+ }
+});
+test('Article shelf teaches labels before recall, explains mistakes and never completes the reading game',()=>{
+ const a=setup();click(a,'open','home-read');searchClick(a,'next');
+ for(const [i,article] of ['der','die','das'].entries()){
+  const box=()=>a.document.querySelector('.a1-label-game');
+  assert.match(box().querySelector('.a1-label-card').textContent,new RegExp(article));
+  assert.equal(box().querySelector('[data-bin]'),null);
+  box().querySelector('[data-label-hide]').click();assert.match(box().querySelector('.a1-label-card').textContent,/\?/);
+  box().querySelector(`[data-bin="${article==='der'?'die':'der'}"]`).click();assert.match(box().querySelector('[role=status]').textContent,/Nhãn mẫu/);
+  assert.equal(box().querySelector('[data-label-next]'),null);
+  box().querySelector(`[data-bin="${article}"]`).click();assert.match(box().querySelector('[role=status]').textContent,/Đã cất đúng/);
+  box().querySelector('[data-label-next]').click();
+ }
+ assert.match(a.document.querySelector('.a1-label-card').textContent,/der Tisch/);
+ assert.equal(a.document.querySelector('[data-search-stage="1"]').disabled,true);
+ assert.equal(a.data.get('kapi.a1.progress.v1'),undefined);
+});
+test('Old article quiz answers reset for revised questions without resetting lesson preparation',()=>{
+ const a=setup();a.data.set('kapi.a1.search.home.v1',JSON.stringify({introVersion:2,intro:5,checks:[1,2,0,1,2,0,1],prepared:true,solved:[true,true],room:'hall'}));click(a,'open','home-read');searchClick(a,'stage',0);
+ assert.match(a.document.querySelector('.a1-intro-count').textContent,/6\/7/);
+ assert.equal(a.document.querySelector('[data-core-choice][aria-pressed=true]'),null);
+ a.document.querySelector('[data-core-choice="1"]').click();
+ const saved=JSON.parse(a.data.get('kapi.a1.search.home.v1'));assert.equal(saved.introVersion,3);assert.equal(saved.prepared,true);assert.deepEqual(saved.solved,[true,true]);
+});
+test('Grammar checks handle blocked storage without blocking navigation',()=>{
+ const a=setup();a.sandbox.localStorage.setItem=()=>{throw new Error('blocked');};click(a,'open','cafe-read');
+ a.document.querySelector('[data-grammar-choice="1"]').click();assert.match(a.document.querySelector('[data-grammar] [role=status]').textContent,/Chưa lưu được/);
+ assert.equal(a.document.querySelector('[data-intro-next]').disabled,false);
 });

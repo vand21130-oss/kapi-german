@@ -59,3 +59,18 @@
 /* Article colours supplement explicit written labels; never carry meaning alone. */
 .a1-article{display:inline-block;padding:0 .3em;border-radius:.3em;font-weight:800}.a1-article-der{color:#174c73;background:#dbeaf4}.a1-article-die{color:#7d2a4d;background:#f7dce6}.a1-article-das{color:#365922;background:#e1eccf}
 .a1-core-check{margin-top:22px;text-align:left;border:2px dashed #a88d59;border-radius:14px;padding:16px}.a1-core-check legend{font-size:1rem;font-weight:700}.a1-core-check button{margin:6px!important;font-size:1rem!important}.a1-core-check button[aria-pressed=true]{outline:3px solid #566f35;outline-offset:2px}.a1-core-check p{font-size:1rem;line-height:1.7}
+
+/* Grammar is explained in small scenes before the independent reading game. */
+.a1-grammar-scene {display:flex;align-items:center;gap:1rem;padding:1rem;margin:1rem 0;border:2px solid #ac8a60;border-radius:1.4rem .8rem 1.2rem .7rem;background:repeating-linear-gradient(115deg,#fff4d9,#fff4d9 4px,#f7ebd1 5px,#fff4d9 7px);}
+.a1-grammar-scene img {width:64px;height:64px;object-fit:contain;flex-shrink:0;}
+.a1-grammar-scene p {margin:0;line-height:1.65;}
+.a1-core-check button {margin:.35rem;white-space:normal;max-width:100%;}
+.a1-core-check button[aria-pressed="true"] {outline:3px solid #4e6a36;outline-offset:2px;}
+.a1-label-game {padding:1rem;border:2px dashed #94794e;border-radius:1rem;background:#fff9e7;margin:1rem 0;}
+.a1-label-game .a1-label-bins {display:flex;flex-wrap:wrap;gap:.7rem;}
+.a1-label-game button {min-height:44px;white-space:normal;}
+.a1-label-card {font-size:1.25rem;font-weight:700;}
+.a1-label-game [data-bin="der"] {background:#d8e7f6;}
+.a1-label-game [data-bin="die"] {background:#f6d8e1;}
+.a1-label-game [data-bin="das"] {background:#dfedc9;}
+@media(max-width:500px){.a1-grammar-scene {align-items:flex-start;padding:.75rem;gap:.6rem}.a1-grammar-scene img {width:44px;height:44px}.a1-core-check button {display:block;width:100%;margin:.5rem 0;}.a1-label-bins button {flex:1;}}
