@@ -63,3 +63,40 @@ Feedback acknowledges submission before analysis. It must not assert improvement
 For future lessons, introduce the core language concept with clear examples before expanding the topic vocabulary, then provide a small check with explanatory feedback before the main game. Do not introduce changed grammatical forms without explaining the connection to the basic form. Keep each step bounded for adult beginners.
 
 Lesson 6 now has seven introduction cards: noun/article basics, grammatical gender, mein/meine, plural die and ist/sind, grouped vocabulary, location Dativ/im, and suchen with Akkusativ/meinen. Each card includes a local optional check with feedback for either answer. Article colours supplement visible labels. The introduction estimate is reflected in an 18-minute reading estimate, not an enforced timer. Existing v1 storage remains in place; introVersion 2 maps old card positions without resetting prepared/solved game progress. The four-clue game and approved comic remain unchanged.
+
+### Six-lesson grammar revision
+
+`a1-grammar.js` is the shared introduction-content layer. It replaces each card's
+core explanation and adds a Kapi/Lumi scene and an authored local check, while
+retaining the existing example pairs, optional detail and lesson-specific game.
+Load it before the reading modules. Card positions/counts remain stable: 6, 6, 6,
+6, 4, 7 (35 cards). Essential reasons must remain visible, not only in a disclosure.
+
+- Lesson 1: subject/verb forms, exceptions, statement vs W-/yes-no questions,
+  origin/location, gern, time and negated instructions.
+- Lesson 2: gender vs sentence role, ein/eine/einen, price subject vs order object,
+  verb-second after Dann/Heute, short replies, modal + infinitive.
+- Lesson 3: sein, singular/plural introductions, owner vs noun endings,
+  er/sie, age and professions, linked short sentences.
+- Lesson 4: brauchen/haben, noun plural and quantities, kein/keine/keinen vs nicht,
+  kostet/kosten, polite requests, fronted information.
+- Lesson 5: gern/nicht gern, lesen exception and spazieren gehen, free time,
+  am/um and verb-second, suggestions and meeting arrangements.
+- Lesson 6: how to find/learn a noun's gender, limited -chen clue, three labelled
+  bins with show/hide/retry, possessives and plurals, then separate location
+  Dativ and object Akkusativ explanations before the apartment search.
+
+The sorting activity requires seeing each label before recall. All controls are
+buttons (keyboard/touch), with written article labels as well as colours. Optional
+checks never unlock/complete the reading game or call an API. Shared answers use
+`kapi.a1.grammar.v1`; the apartment's revised questions use `introVersion: 3`.
+Version-2 introduction positions and solved game progress survive, while old quiz
+choices reset because the revised choices have different meanings. The original
+version-1 four-card mapping remains in place. Hören and all existing comics remain
+unchanged.
+
+Validation: 47 A1 tests passed including wrong/correct retries across all six
+introductions, persisted checks, blocked storage, three-bin recall and legacy
+progress. Browser QA of the isolated component preview verified first-lesson
+feedback, returning to the prepared home introduction and wrong/right bin choices.
+No mobile viewport or live provider test was performed for this change.
