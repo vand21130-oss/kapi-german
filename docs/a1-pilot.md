@@ -100,3 +100,24 @@ introductions, persisted checks, blocked storage, three-bin recall and legacy
 progress. Browser QA of the isolated component preview verified first-lesson
 feedback, returning to the prepared home introduction and wrong/right bin choices.
 No mobile viewport or live provider test was performed for this change.
+
+## Guided grammar steps across lessons 1–6
+
+Each introduction card now starts with one example and its meaning, then a small
+explanation, a local word-building exercise and an optional personal draft. Extra
+points have separate turns; the full explanation and existing quiz remain in a
+closed reference disclosure. Learners can revisit any step without a completion
+gate. Matching a supplied sentence is described as matching the model, not as
+mastery. Personal writing is explicitly ungraded and is not sent to an API.
+
+`kapi.a1.guided.v1` stores the current step and separate drafts for each small
+point. Existing lesson/game progress is untouched. The home article shelf remains
+available, and Hören remains empty.
+
+Validation: all 47 existing A1 tests passed. Three new guided-flow tests passed
+on a targeted rerun after correcting the test harness Event constructor and
+using a plain-text draft fixture (the DOM shim preserves encoded textarea text).
+The tests cover six entry points, construction feedback, optional draft retention,
+separate drafts between points and blocked storage. No browser visual check or
+real provider call was performed for this revision. These checks validate UI
+behavior, not learner comprehension.

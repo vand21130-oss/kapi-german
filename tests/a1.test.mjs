@@ -507,3 +507,31 @@ test('Grammar checks handle blocked storage without blocking navigation',()=>{
  a.document.querySelector('[data-grammar-choice="1"]').click();assert.match(a.document.querySelector('[data-grammar] [role=status]').textContent,/Chưa lưu được/);
  assert.equal(a.document.querySelector('[data-intro-next]').disabled,false);
 });
+
+const guideClick=(a,attr,value)=>a.document.querySelector(`[data-guide-${attr}${value===undefined?'':`="${value}"`}]`).click();
+function assemble(a,sentence){for(const word of sentence.split(' ')){const b=[...a.document.querySelectorAll('[data-guide-token]')].find(x=>!x.disabled&&x.textContent===word);assert.ok(b,`missing token ${word}`);b.click();}}
+test('All six introductions start with a single model, then rule, construction and ungraded personal draft',()=>{
+ const cases=[['first-day-read','Ich heiße Lumi.'],['cafe-read','Wir treffen uns um zehn Uhr.'],['family-read','Das sind meine Eltern.'],['market-read','Wir brauchen Brot.'],['free-time-read','Ich lese gern.'],['home-read','der Tisch']];
+ for(const [id,answer] of cases){const a=setup();a.sandbox.fetch=()=>{throw new Error('No API for guided grammar');};click(a,'open',id);
+ assert.equal(a.document.querySelector('.a1-grammar-reference').hasAttribute('open'),false);
+ assert.equal(a.document.querySelector('[data-guide-token]'),null);assert.ok(a.document.querySelector('.a1-guide-model'));
+ guideClick(a,'next');assert.match(a.document.querySelector('.a1-guided').textContent,/Một điểm để dùng được câu/);
+ guideClick(a,'next');guideClick(a,'check');assert.match(a.document.querySelector('[data-guide-feedback]').textContent,/thiếu mảnh/);
+ assemble(a,answer);guideClick(a,'check');assert.match(a.document.querySelector('[data-guide-feedback]').textContent,/khớp mẫu/);
+ guideClick(a,'remove',0);assert.equal(a.document.querySelectorAll('[data-guide-remove]').length,answer.split(' ').length-1);
+ guideClick(a,'clear');assert.equal(a.document.querySelectorAll('[data-guide-remove]').length,0);
+ guideClick(a,'answer');assert.match(a.document.querySelector('.a1-guided').textContent,new RegExp(answer.replace(/[.?]/g,'')));
+ guideClick(a,'next');const input=a.document.querySelector('[data-guide-draft]');input.value='Ich heiße Mai.';input.dispatchEvent(new a.document.defaultView.Event('input',{bubbles:true}));
+ assert.match(a.document.querySelector('.a1-guided').textContent,/chưa được chấm đúng\/sai/);
+ click(a,'skill','Lesen');click(a,'open',id);assert.equal(a.document.querySelector('[data-guide-draft]').value,'Ich heiße Mai.');assert.equal(a.document.querySelectorAll('.a1-guided img').length,0);
+ assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1')||'{}')[id]?.done,undefined);
+ }
+});
+test('Wrong construction explains the current rule, and separate small points retain their own drafts',()=>{
+ const a=setup();click(a,'open','first-day-read');guideClick(a,'step',2);assemble(a,'Lumi. heiße Ich');guideClick(a,'check');assert.match(a.document.querySelector('[data-guide-feedback]').textContent,/thứ tự/);assert.match(a.document.querySelector('[data-guide-feedback]').textContent,/ich heiße/);
+ guideClick(a,'step',3);let input=a.document.querySelector('[data-guide-draft]');input.value='Ich heiße Ha.';input.dispatchEvent(new a.document.defaultView.Event('input',{bubbles:true}));guideClick(a,'next');assert.match(a.document.querySelector('.a1-guide-progress').textContent,/Điểm nhỏ 2\/4/);
+ guideClick(a,'step',3);input=a.document.querySelector('[data-guide-draft]');input.value='Du wohnst in Hamburg.';input.dispatchEvent(new a.document.defaultView.Event('input',{bubbles:true}));guideClick(a,'step',0);guideClick(a,'prev');guideClick(a,'step',3);assert.equal(a.document.querySelector('[data-guide-draft]').value,'Ich heiße Ha.');
+});
+test('Guided steps tolerate blocked writes without completing the reading activity',()=>{
+ const a=setup();a.sandbox.localStorage.setItem=()=>{throw new Error('blocked');};click(a,'open','home-read');guideClick(a,'next');assert.match(a.document.querySelector('[data-guide-storage]').textContent,/Chưa lưu được/);guideClick(a,'next');assemble(a,'der Tisch');guideClick(a,'check');assert.match(a.document.querySelector('[data-guide-feedback]').textContent,/khớp mẫu/);
+});

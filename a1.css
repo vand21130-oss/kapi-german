@@ -74,3 +74,17 @@
 .a1-label-game [data-bin="die"] {background:#f6d8e1;}
 .a1-label-game [data-bin="das"] {background:#dfedc9;}
 @media(max-width:500px){.a1-grammar-scene {align-items:flex-start;padding:.75rem;gap:.6rem}.a1-grammar-scene img {width:44px;height:44px}.a1-core-check button {display:block;width:100%;margin:.5rem 0;}.a1-label-bins button {flex:1;}}
+
+.a1-guided {margin:1rem 0;padding:1rem;border:2px solid #9aab75;border-radius:1.1rem;background:#fffdf1;line-height:1.7;}
+.a1-guided h5 {font-size:1.15rem;margin:1rem 0;}
+.a1-guided nav,.a1-guide-controls,.a1-word-bank,.a1-built-sentence {display:flex;flex-wrap:wrap;gap:.5rem;}
+.a1-guided button {font-size:1rem;white-space:normal;min-height:44px;max-width:100%;}
+.a1-guided [aria-current="step"] {outline:3px solid #54703b;outline-offset:2px;}
+.a1-guide-progress {font-size:.95rem;color:#4e623b;}
+.a1-guide-model {font-size:1.35rem;font-weight:750;border-left:4px solid #a1b77c;padding:.7rem 1rem;background:#edf1dd;}
+.a1-built-sentence {min-height:4rem;border:2px dashed #ad956f;border-radius:.8rem;padding:.7rem;margin:1rem 0;align-items:center;}
+.a1-word-bank {padding:.7rem 0;margin-bottom:1rem;}
+.a1-guided textarea {display:block;box-sizing:border-box;width:100%;max-width:100%;font:inherit;padding:.75rem;border:2px solid #a1b77c;border-radius:.7rem;resize:vertical;background:#fffef8;color:#33442d;}
+.a1-grammar-reference {margin-top:1.3rem;padding:.75rem;border-top:1px dashed #ac956b;}
+.a1-grammar-reference>summary {cursor:pointer;font-weight:650;min-height:44px;}
+@media(max-width:500px){.a1-guided{padding:.75rem}.a1-guided nav button{flex:1 1 40%;}.a1-guide-model{font-size:1.15rem;padding:.5rem}.a1-guide-controls button{flex:1}}
