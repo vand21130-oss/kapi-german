@@ -145,14 +145,14 @@ test('Cafe vocabulary and story questions grade all correct answers with local f
  }
 });
 
-test('All lessons explain all six intro cards with optional detail and preserve saved progress',()=>{
+test('All chat lessons keep explanations visible across six cards and preserve saved progress',()=>{
  for(const id of ['first-day-read','cafe-read','family-read','market-read']){
   const a=setup();a.sandbox.fetch=()=>{throw new Error('Introduction must remain local');};click(a,'skill','Lesen');click(a,'open',id);
   for(let step=0;step<6;step++){
-   assert.equal(a.document.querySelectorAll('.a1-intro-note li').length,3);
-   const detail=a.document.querySelector('.a1-intro-more');assert.ok(detail);assert.equal(detail.hasAttribute('open'),false);
-   assert.ok(detail.querySelector('summary').textContent.length>10);assert.ok(detail.querySelectorAll('p').length>=2);
-   const before=JSON.stringify([...a.data]);detail.setAttribute('open','');assert.equal(JSON.stringify([...a.data]),before);
+   assert.equal(a.document.querySelectorAll('.a1-intro-note p').length,3);
+   const detail=a.document.querySelector('.a1-intro-more');assert.ok(detail);assert.equal(detail.tagName,'SECTION');assert.equal(detail.closest('details'),null);
+   assert.ok(detail.querySelector('h5').textContent.length>10);assert.ok(detail.querySelectorAll('p').length>=2);
+   assert.equal(a.document.querySelector('.a1-grammar-lesson').querySelector('details'),null);
    if(step<5)a.document.querySelector('[data-intro-next]').click();
   }
   a.document.querySelector('[data-intro-start]').click();assert.ok(a.document.querySelector('[data-chat-choice]'));
@@ -510,10 +510,10 @@ test('Grammar checks handle blocked storage without blocking navigation',()=>{
 
 const guideClick=(a,attr,value)=>a.document.querySelector(`[data-guide-${attr}${value===undefined?'':`="${value}"`}]`).click();
 function assemble(a,sentence){for(const word of sentence.split(' ')){const b=[...a.document.querySelectorAll('[data-guide-token]')].find(x=>!x.disabled&&x.textContent===word);assert.ok(b,`missing token ${word}`);b.click();}}
-test('All six introductions start with a single model, then rule, construction and ungraded personal draft',()=>{
+test('All six introductions retain visible teaching while learners construct sentences and save ungraded drafts',()=>{
  const cases=[['first-day-read','Ich heiße Lumi.'],['cafe-read','Wir treffen uns um zehn Uhr.'],['family-read','Das sind meine Eltern.'],['market-read','Wir brauchen Brot.'],['free-time-read','Ich lese gern.'],['home-read','der Tisch']];
  for(const [id,answer] of cases){const a=setup();a.sandbox.fetch=()=>{throw new Error('No API for guided grammar');};click(a,'open',id);
- assert.equal(a.document.querySelector('.a1-grammar-reference').hasAttribute('open'),false);
+ assert.equal(a.document.querySelector('.a1-grammar-reference'),null);assert.ok(a.document.querySelector('.a1-grammar-lesson'));assert.equal(a.document.querySelector('.a1-grammar-lesson').querySelector('details'),null);
  assert.equal(a.document.querySelector('[data-guide-token]'),null);assert.ok(a.document.querySelector('.a1-guide-model'));
  guideClick(a,'next');assert.match(a.document.querySelector('.a1-guided').textContent,/Một điểm để dùng được câu/);
  guideClick(a,'next');guideClick(a,'check');assert.match(a.document.querySelector('[data-guide-feedback]').textContent,/thiếu mảnh/);
@@ -534,4 +534,23 @@ test('Wrong construction explains the current rule, and separate small points re
 });
 test('Guided steps tolerate blocked writes without completing the reading activity',()=>{
  const a=setup();a.sandbox.localStorage.setItem=()=>{throw new Error('blocked');};click(a,'open','home-read');guideClick(a,'next');assert.match(a.document.querySelector('[data-guide-storage]').textContent,/Chưa lưu được/);guideClick(a,'next');assemble(a,'der Tisch');guideClick(a,'check');assert.match(a.document.querySelector('[data-guide-feedback]').textContent,/khớp mẫu/);
+});
+
+
+test('Every grammar card teaches visibly before local practice, including prerequisite pronouns and case changes',()=>{
+ const cases=[['first-day-read',6,'intro'],['cafe-read',6,'intro'],['family-read',6,'intro'],['market-read',6,'intro'],['free-time-read',4,'planner'],['home-read',7,'search']];
+ for(const [id,count,nav] of cases){
+  const a=setup();a.sandbox.fetch=()=>{throw new Error('Teaching must remain local');};click(a,'open',id);
+  for(let i=0;i<count;i++){
+   const article=a.document.querySelector('.a1-intro-card'),lesson=article.querySelector('.a1-grammar-lesson');
+   assert.ok(lesson,`${id}:${i} explanation`);assert.equal(lesson.querySelector('details'),null);
+   assert.ok(lesson.querySelectorAll('.a1-intro-note p').length>=3);assert.ok(lesson.querySelectorAll('.a1-intro-more p').length>=2);
+   assert.ok(article.innerHTML.indexOf('a1-grammar-lesson')<article.innerHTML.indexOf('a1-guided'));
+   assert.ok(lesson.querySelector('dt[lang="de"]'));assert.ok(lesson.querySelector('dd'));
+   if(id==='first-day-read'&&i===0){for(const phrase of ['ich (tôi/tớ)','du (bạn/cậu)','Lumi trả lời về mình cũng dùng ich','du heißt','Chủ ngữ','Wie heißt du?'])assert.ok(lesson.textContent.includes(phrase),phrase);assert.equal(lesson.querySelectorAll('tbody tr').length,6);}
+   if(id==='home-read'&&i===5){assert.equal(lesson.querySelector('dt').querySelectorAll('.a1-article').length,1);for(const phrase of ['in der Küche','Dativ','không đổi sang giống đực','in die Tasche','an deiner Jacke'])assert.ok(lesson.textContent.includes(phrase),phrase);}
+   if(i<count-1)a.document.querySelector(`[data-${nav}-next]`).click();
+  }
+  assert.equal(JSON.parse(a.data.get('kapi.a1.progress.v1')||'{}')[id]?.done,undefined);
+ }
 });

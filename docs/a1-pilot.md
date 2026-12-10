@@ -121,3 +121,34 @@ The tests cover six entry points, construction feedback, optional draft retentio
 separate drafts between points and blocked storage. No browser visual check or
 real provider call was performed for this revision. These checks validate UI
 behavior, not learner comprehension.
+
+## Visible, complete teaching before practice (revision after PR 59)
+
+PR 59 hid the full explanation behind a disclosure. This made prerequisite
+concepts such as ich/du easy to miss. All 35 introduction cards now show their
+existing examples, grammar explanations and former “more” paragraphs in the
+main flow, before the guided exercises. One shared renderer serves all six
+lessons; card indices, stored progress and personal drafts remain unchanged.
+
+Expanded foundations include speaker/listener roles and conjugation in lesson 1,
+case and polite ordering in lesson 2, sein/possessives/pronouns in lesson 3,
+quantities/negation/requests in lesson 4, preferences and scheduling in lesson 5,
+and noun gender versus case in lesson 6. Comparison tables and explanations of
+phrases used in the reading games accompany the existing examples. Basic noun
+labels retain their colors; a declined article inside a location phrase is no
+longer colored as though its spelling changed the noun's gender.
+
+Teaching rule: explain meaning, use and the reason for a form, with contrasted
+examples, before asking learners to use it. Small steps organize complete
+explanations; they must not hide essential prerequisites. Reading support for
+new phrases should identify the relevant pattern, not merely tell students to
+memorize an unexplained string. Keep core learning local and free writing
+explicitly ungraded. Hören remains empty.
+
+Validation: all 51 A1 tests passed before the final wording/color correction;
+a targeted regression rerun verifies the final article rendering. The tests
+cover visible teaching across all 35 cards, ordering before practice, draft
+retention and existing games/progress. Desktop browser QA on an isolated preview
+verified lesson 1 explanations and sentence feedback, and lesson 6's accessible
+introduction and location table. No mobile viewport or real provider test was
+performed. These checks do not establish learning outcomes.

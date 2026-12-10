@@ -1156,6 +1156,866 @@ const guidedExtra = {
     ]
   ]
 };
+const foundations = {
+  "first-day-read:0": {
+    "title": "Từ đầu nhé: ai đang nói, ai đang nghe?",
+    "paragraphs": [
+      "Kapi đang nói về chính mình nên dùng ich (tôi/tớ). Khi Kapi quay sang hỏi Lumi, Kapi gọi Lumi là du (bạn/cậu). Lumi trả lời về mình cũng dùng ich. Vì vậy ich và du đổi theo vai trò trong cuộc trò chuyện, không phải tên riêng của hai bạn.",
+      "Động từ cho biết người đó làm gì hoặc ở trạng thái nào. heißen nghĩa là có tên là; wohnen nghĩa là sống/cư trú. Dạng tra từ điển gọi là dạng nguyên thể. Khi đặt vào câu, mình chia động từ theo người được nói đến: ich heiße, nhưng du heißt.",
+      "Với wohnen: bỏ -en còn wohn-, thêm -e cho ich và -st cho du. Với heißen: gốc heiß- đã có ß nên dạng du là heißt, không thêm thành heißst. Đây là lý do hai câu nói tên trông khác nhau.",
+      "Chủ ngữ là người hoặc vật mà câu đang nói về: trong Ich heiße Kapi, chủ ngữ là ich. Câu kể này xếp ich → heiße → tên. Khi hỏi tên, dùng Wie → heißt → du? Người được hỏi trả lời Ich heiße …, vì lúc này đang nói về mình.",
+      "du dùng với bạn bè hoặc người đang xưng hô thân mật như Kapi và Lumi. Cách gọi lịch sự Sie sẽ gặp trong bài ở quán. Hallo! là lời chào; Guten Tag! là chào ban ngày; Guten Morgen! là chào buổi sáng."
+    ],
+    "headers": [
+      "Ý muốn nói",
+      "Câu tiếng Đức",
+      "Ai được nói tới?"
+    ],
+    "rows": [
+      [
+        "Tớ tên Kapi.",
+        "Ich heiße Kapi.",
+        "Kapi nói về mình."
+      ],
+      [
+        "Cậu tên Lumi.",
+        "Du heißt Lumi.",
+        "Kapi nói với Lumi."
+      ],
+      [
+        "Cậu tên gì?",
+        "Wie heißt du?",
+        "Kapi hỏi tên Lumi."
+      ],
+      [
+        "Tớ tên Lumi.",
+        "Ich heiße Lumi.",
+        "Lumi tự trả lời."
+      ],
+      [
+        "Tớ sống ở Berlin.",
+        "Ich wohne in Berlin.",
+        "ich → wohne"
+      ],
+      [
+        "Cậu sống ở Berlin.",
+        "Du wohnst in Berlin.",
+        "du → wohnst"
+      ]
+    ]
+  },
+  "first-day-read:1": {
+    "title": "Tách rõ câu kể và hai kiểu câu hỏi",
+    "paragraphs": [
+      "Nguồn gốc và nơi ở là hai thông tin khác nhau. Một người có thể đến từ Việt Nam nhưng đang sống tại Berlin: Ich komme aus Vietnam. Ich wohne in Berlin. aus nghĩa là từ; in nghĩa là ở/trong trong các câu này.",
+      "Có từ hỏi thì đặt từ hỏi trước, động từ đã chia tiếp theo, rồi đến du. Nếu chỉ muốn xác nhận có/không, bỏ từ hỏi và đưa động từ lên đầu. Wohnst du …? vì thế không cần thêm một từ riêng tương đương “có … không”.",
+      "Kapi hỏi bằng du; Lumi trả lời về mình bằng ich. auch nghĩa là cũng, jetzt nghĩa là bây giờ/hiện tại. Ja, ich wohne auch in Berlin xác nhận Lumi cũng ở Berlin, không khẳng định Kapi ở đâu."
+    ],
+    "headers": [
+      "Muốn biết gì?",
+      "Câu hỏi",
+      "Câu trả lời"
+    ],
+    "rows": [
+      [
+        "Nguồn gốc",
+        "Woher kommst du?",
+        "Ich komme aus Vietnam."
+      ],
+      [
+        "Nơi đang sống",
+        "Wo wohnst du?",
+        "Ich wohne in Berlin."
+      ],
+      [
+        "Xác nhận nơi sống",
+        "Wohnst du auch in Berlin?",
+        "Ja, ich wohne auch in Berlin."
+      ]
+    ]
+  },
+  "first-day-read:2": {
+    "title": "Vì sao spreche lại thành sprichst?",
+    "paragraphs": [
+      "Không phải mọi động từ đều chỉ thay đuôi. sprechen có thêm biến đổi e → i ở dạng du. Mình vẫn dùng nguyên tắc chọn người trước, rồi chọn dạng đúng của động từ; riêng cặp này cần nhớ ich spreche / du sprichst.",
+      "die Sprache là một ngôn ngữ; Sprachen là nhiều ngôn ngữ. Welche Sprachen? nghĩa là những ngôn ngữ nào? Cả cụm đứng đầu câu hỏi. Trong câu trả lời, und nối hai ngôn ngữ; ein bisschen đặt trước ngôn ngữ để nói chỉ biết một chút."
+    ],
+    "headers": [
+      "Người / mục đích",
+      "Mẫu"
+    ],
+    "rows": [
+      [
+        "Tớ nói…",
+        "Ich spreche Deutsch."
+      ],
+      [
+        "Cậu nói…",
+        "Du sprichst Deutsch."
+      ],
+      [
+        "Hỏi ngôn ngữ",
+        "Welche Sprachen sprichst du?"
+      ],
+      [
+        "Trả lời với mức độ",
+        "Ich spreche Vietnamesisch und ein bisschen Deutsch."
+      ]
+    ]
+  },
+  "first-day-read:3": {
+    "title": "Từ “tớ” sang “chúng mình”",
+    "paragraphs": [
+      "wir nghĩa là chúng tôi/chúng mình: ở đây gồm Kapi và Lumi. trinken chia thành trinke với ich, trinken với wir. gern không phải động từ “thích” đứng riêng; nó bổ sung ý thích cho hành động: trinke gern = thích uống.",
+      "Wir trinken etwas là câu kể “mình uống gì đó”. Trinken wir etwas? đưa động từ lên đầu; trong tình huống này là lời rủ “mình uống gì nhé?”. Tee oder Kaffee? đưa lựa chọn: trà hay cà phê.",
+      "Ở hội thoại, Wir sind im gleichen Deutschkurs nghĩa là mình học cùng lớp tiếng Đức. sein là động từ là/ở, chia ich bin, du bist, wir sind. Wo treffen wir uns? hỏi nơi hai bạn gặp nhau; uns đi cùng wir trong mẫu “gặp nhau”."
+    ],
+    "headers": [
+      "Cụm sẽ gặp",
+      "Hiểu trong tình huống"
+    ],
+    "rows": [
+      [
+        "vor dem Kurs",
+        "trước giờ học"
+      ],
+      [
+        "Dann gehen wir ins Teehaus / ins Café.",
+        "Vậy mình đi đến quán trà / quán cà phê."
+      ],
+      [
+        "Im Teehaus / im Café am Bahnhof.",
+        "Ở quán trà / quán cà phê ở ga."
+      ],
+      [
+        "in der Gartenstraße",
+        "trên phố Gartenstraße"
+      ],
+      [
+        "Dort gibt es guten Kaffee.",
+        "Ở đó có cà phê ngon."
+      ]
+    ]
+  },
+  "first-day-read:4": {
+    "title": "Con số chỉ việc nào?",
+    "paragraphs": [
+      "Đọc chủ ngữ và động từ trước rồi gắn giờ vào việc tương ứng. Wir treffen uns là chúng mình gặp nhau; der Kurs beginnt là lớp học bắt đầu. der Kurs chỉ một lớp nên beginnen chia thành beginnt, còn với wir là treffen.",
+      "Khi hỏi Wann? (khi nào), một cụm Um neun Uhr cũng đủ trả lời. Muốn viết câu đầy đủ: Wir treffen uns um neun Uhr. Trong câu kết, dann = sau đó, zusammen = cùng nhau, zum Kurs = đến lớp."
+    ],
+    "headers": [
+      "Số giờ",
+      "Đọc"
+    ],
+    "rows": [
+      [
+        "8 / 9",
+        "acht / neun"
+      ],
+      [
+        "10 / 11",
+        "zehn / elf"
+      ],
+      [
+        "Wann treffen wir uns?",
+        "Mình gặp nhau khi nào?"
+      ]
+    ]
+  },
+  "first-day-read:5": {
+    "title": "Đọc thông báo mà không phải tự đoán",
+    "paragraphs": [
+      "Danh từ là từ gọi tên người, đồ vật hoặc nơi chốn, như Stift (bút), Heft (vở), Raum (phòng). Danh từ tiếng Đức viết hoa. der/die/das là các mạo từ đi kèm và cho biết giống ngữ pháp ở dạng cơ bản; đó là nhóm của từ, không phải giới tính của vật.",
+      "ein/eine thường giới thiệu một thứ chưa xác định, còn der/die/das thường nói thứ đã biết. Trong Bitte ein Heft und einen Stift mitbringen, vở và bút là những thứ cần mang theo. Ở vai trò này (Akkusativ), ein của nhóm der đổi thành einen; nhóm das giữ ein. Vì thế không thể thay mọi ein bằng einen.",
+      "Bitte … mitbringen là lời yêu cầu mang theo trên thông báo. Das Buch bekommt ihr im Kurs: ihr = các bạn, bekommt = nhận được (động từ bekommen chia với ihr). Buch được đưa lên đầu để nêu thứ sẽ nhận, còn người nhận là ihr. Câu này không yêu cầu tự mang sách."
+    ],
+    "headers": [
+      "Nhãn từ điển",
+      "Món cần mang",
+      "Nghĩa"
+    ],
+    "rows": [
+      [
+        "das Heft",
+        "ein Heft",
+        "một quyển vở"
+      ],
+      [
+        "der Stift",
+        "einen Stift",
+        "một cây bút"
+      ],
+      [
+        "nicht in Raum 20",
+        "in Raum 12",
+        "không ở phòng 20, mà ở phòng 12"
+      ]
+    ]
+  },
+  "cafe-read:0": {
+    "title": "Nơi đang ở và nơi đi đến",
+    "paragraphs": [
+      "Bài trước dùng Wo? để hỏi đang ở đâu. Bài này có Wohin gehst du? hỏi cậu đi đến đâu: gehen = đi, ich gehe / du gehst / wir gehen. Câu trả lời Zum Café Blatt … nêu điểm đến, còn Im Café Blatt … nêu vị trí đang ở.",
+      "zum là dạng gộp của zu dem; zur là zu der. Đây là các cụm chỉ điểm đến: zum Café, zum Bahnhof, zur Schule. Đừng chọn theo từ quen ở bài trước; đọc địa chỉ trên menu của bài này.",
+      "Treffen wir uns dann? hỏi mình gặp nhau lúc đó nhé. dann ở đây nhắc lại thời gian vừa nêu. Die Adresse steht auf der Speisekarte nghĩa là địa chỉ được ghi trên thực đơn."
+    ],
+    "headers": [
+      "Câu kể",
+      "Đưa thông tin thời gian lên đầu"
+    ],
+    "rows": [
+      [
+        "Wir treffen uns heute.",
+        "Heute treffen wir uns."
+      ],
+      [
+        "Ich komme um neun Uhr.",
+        "Um neun Uhr komme ich."
+      ]
+    ]
+  },
+  "cafe-read:1": {
+    "title": "Chọn mạo từ theo hai bước",
+    "paragraphs": [
+      "Bước 1: xem danh từ thuộc nhóm nào qua từ điển hoặc mẫu: der Kaffee, die Milch, das Wasser. Bước 2: xem vai trò của món đó trong câu. Trong Ich möchte einen Kaffee, ich là người muốn; Kaffee là món được muốn. Vai trò thứ hai gọi là tân ngữ trực tiếp, ở cách Akkusativ.",
+      "Ở bảng dưới, chỉ nhóm der đổi ein thành einen. Tên giống không đổi: Kaffee vẫn thuộc nhóm der dù đang đi với einen. Một phần sữa gọi eine Milch, một phần nước gọi ein Wasser.",
+      "Về xưng hô: Kapi hỏi bạn bằng Was möchtest du?; nhân viên hỏi khách bằng Was möchten Sie? Sie ở đây là ông/bà/anh/chị theo cách lịch sự và luôn viết hoa. Cả hai câu hỏi đều có thể trả lời Ich möchte …, bitte."
+    ],
+    "headers": [
+      "Nhãn cơ bản",
+      "Giới thiệu một món",
+      "Món muốn gọi"
+    ],
+    "rows": [
+      [
+        "der Kaffee / der Tee",
+        "ein Kaffee / ein Tee",
+        "einen Kaffee / einen Tee"
+      ],
+      [
+        "die Milch",
+        "eine Milch",
+        "eine Milch"
+      ],
+      [
+        "das Wasser",
+        "ein Wasser",
+        "ein Wasser"
+      ]
+    ]
+  },
+  "cafe-read:3": {
+    "title": "Đọc trạng thái món và đổi lựa chọn",
+    "paragraphs": [
+      "sein có dạng ist khi nói một món, sind khi nói nhiều món. ausverkauft = bán hết; noch da = vẫn còn. aber nối hai ý trái nhau và không làm mất thông tin ở vế sau.",
+      "Ich nehme ein Stück Kuchen là tôi lấy một miếng bánh. ein đi với das Stück (miếng), nên giữ ein dù der Kuchen thuộc nhóm der. Dann mở đầu câu mới: Dann | nehme | ich | ein Stück Kuchen. Động từ giữ vị trí thứ hai, không viết Dann ich nehme."
+    ],
+    "headers": [
+      "Tình huống",
+      "Câu mẫu"
+    ],
+    "rows": [
+      [
+        "Một món hết",
+        "Das Croissant ist ausverkauft."
+      ],
+      [
+        "Nhiều chiếc hết",
+        "Die Croissants sind ausverkauft."
+      ],
+      [
+        "Món thay thế còn",
+        "Apfelkuchen ist noch da."
+      ]
+    ]
+  },
+  "cafe-read:5": {
+    "title": "Vì sao câu có hai động từ?",
+    "paragraphs": [
+      "Ich bezahle bar chỉ việc trả tiền: bezahle là dạng của bezahlen với ich. Thêm kann thì câu nói về khả năng: Ich kann bar bezahlen. kann được chia, còn bezahlen giữ nguyên ở cuối câu. Không chia cả hai thành kann … bezahle.",
+      "möchte cũng dùng cùng một động từ nguyên thể cuối câu khi nói muốn làm việc gì: Ich möchte bezahlen. Khi nói muốn một món, dùng danh từ thay vì động từ thứ hai: Ich möchte einen Tee.",
+      "Chuyển sang câu hỏi có/không bằng cách đưa kann lên đầu: Kann ich mit Karte bezahlen? Đúng ngữ pháp chưa có nghĩa quán nhận thẻ; vẫn phải đọc Nur Barzahlung trên menu."
+    ],
+    "headers": [
+      "Ai?",
+      "Dạng können",
+      "Ví dụ câu hỏi"
+    ],
+    "rows": [
+      [
+        "ich",
+        "kann",
+        "Kann ich bezahlen?"
+      ],
+      [
+        "du",
+        "kannst",
+        "Kannst du bezahlen?"
+      ],
+      [
+        "wir",
+        "können",
+        "Können wir bezahlen?"
+      ]
+    ]
+  },
+  "family-read:0": {
+    "title": "Người được nói tới quyết định dạng sein",
+    "paragraphs": [
+      "ich nói về bản thân, du nói với người đối diện, er/sie nói về một người khác. wir nói nhóm có mình; sie còn có thể nghĩa là họ nếu đi với dạng số nhiều. Động từ sein (là/ở) có các dạng riêng trong bảng, không thể tạo tất cả bằng cách thêm -e/-st.",
+      "Das ist meine Schwester giới thiệu một người. Das sind meine Eltern giới thiệu bố mẹ, là nhiều người. Das ở đầu hai mẫu này nghĩa là đây/đó; không có nghĩa Schwester thuộc giống trung.",
+      "Tin mở đầu Ich habe ein Foto von meiner Familie. Möchtest du es sehen? nghĩa là tớ có ảnh gia đình; cậu muốn xem không? es thay cho das Foto; sehen = xem, đứng cuối sau möchtest. von meiner Familie = về/của gia đình tớ; von đi với Dativ nên meine thành meiner ở cụm này."
+    ],
+    "headers": [
+      "Người",
+      "sein",
+      "Ví dụ"
+    ],
+    "rows": [
+      [
+        "ich = tôi",
+        "bin",
+        "Ich bin Kapi."
+      ],
+      [
+        "du = bạn",
+        "bist",
+        "Du bist Lumi."
+      ],
+      [
+        "er/sie = anh ấy/cô ấy",
+        "ist",
+        "Sie ist Mira."
+      ],
+      [
+        "wir = chúng mình",
+        "sind",
+        "Wir sind hier."
+      ],
+      [
+        "sie = họ",
+        "sind",
+        "Sie sind hier."
+      ]
+    ]
+  },
+  "family-read:1": {
+    "title": "“Của ai” và “từ gì” là hai câu hỏi khác nhau",
+    "paragraphs": [
+      "Nếu Kapi nói về gia đình mình, gốc sở hữu là mein-. Lumi hỏi về gia đình của Kapi thì gốc là dein-, vì Kapi là người nghe. Giới tính người nói không quyết định chọn mein hay meine.",
+      "Sau khi chọn gốc, xem danh từ: trong các câu giới thiệu này, nhóm der/das không thêm -e; nhóm die và số nhiều thêm -e. Phải biết nhãn danh từ trước: die Schwester → meine/deine Schwester.",
+      "Trong đoạn chọn người tìm hiểu, Über wen möchtest du mehr wissen? là cậu muốn biết thêm về ai? über + người được tìm hiểu dùng Akkusativ: über deine Schwester / über deinen Bruder. Nhóm der đổi dein → deinen, tương tự ein → einen ở bài 2; Schwester giữ deine."
+    ],
+    "headers": [
+      "Nhãn",
+      "Của tớ",
+      "Của cậu"
+    ],
+    "rows": [
+      [
+        "der Vater / der Bruder",
+        "mein Vater / mein Bruder",
+        "dein Vater / dein Bruder"
+      ],
+      [
+        "die Mutter / die Schwester",
+        "meine Mutter / meine Schwester",
+        "deine Mutter / deine Schwester"
+      ],
+      [
+        "das Foto",
+        "mein Foto",
+        "dein Foto"
+      ],
+      [
+        "die Eltern (số nhiều)",
+        "meine Eltern",
+        "deine Eltern"
+      ]
+    ]
+  },
+  "family-read:2": {
+    "title": "Nói tiếp về Mira và Ben",
+    "paragraphs": [
+      "Dùng er/sie để tránh lặp tên khi người đọc đã biết mình đang nói về ai. Nếu vừa nhắc cả Mira và Ben mà chưa rõ người nào, hãy nhắc tên lại trước.",
+      "Với nhiều động từ, er/sie/es nhận đuôi -t: wohn-en → wohnt. heißen đã có ß ở gốc nên dạng là heißt. sein là ngoại lệ: ist. Với Sie lịch sự, động từ như wohnen giữ dạng wohnen; đừng chỉ dựa vào chữ S viết hoa."
+    ],
+    "headers": [
+      "Dạng gốc",
+      "ich",
+      "du",
+      "er/sie (một người)"
+    ],
+    "rows": [
+      [
+        "wohnen",
+        "wohne",
+        "wohnst",
+        "wohnt"
+      ],
+      [
+        "kommen",
+        "komme",
+        "kommst",
+        "kommt"
+      ],
+      [
+        "heißen",
+        "heiße",
+        "heißt",
+        "heißt"
+      ],
+      [
+        "sein",
+        "bin",
+        "bist",
+        "ist"
+      ]
+    ]
+  },
+  "family-read:5": {
+    "title": "Hiểu lời mời giới thiệu ở cuối đoạn chat",
+    "paragraphs": [
+      "Jetzt möchte ich deine Familie kennenlernen nghĩa là giờ tớ muốn làm quen với gia đình cậu. möchte đã chia theo ich; kennenlernen (làm quen) giữ dạng gốc ở cuối, giống mẫu möchte … bezahlen ở bài 2.",
+      "Wie stellst du eine Schwester vor? hỏi cậu giới thiệu một người chị/em gái như thế nào. vorstellen là động từ có phần tách vor: trong câu hỏi này, stellst đi sau Wie, còn vor ở cuối. Cậu trả lời bằng mẫu đã học Das ist meine Schwester Nora.",
+      "Du kannst dir einen Namen ausdenken nghĩa là cậu có thể nghĩ ra một cái tên. Đây là lời cho phép dùng nhân vật tưởng tượng: kannst chia theo du, ausdenken giữ dạng gốc ở cuối; dir nghĩa là cho chính mình trong mẫu này. Không cần kể thông tin gia đình thật."
+    ],
+    "headers": [],
+    "rows": []
+  },
+  "market-read:0": {
+    "title": "Có rồi khác với đang cần",
+    "paragraphs": [
+      "Chủ ngữ cho biết ai có hoặc cần: ich là tớ, wir là chúng mình. haben là có; brauchen là cần. Với ich dùng habe/brauche; với wir dùng haben/brauchen. Đừng lấy braucht của một người khác đặt sau wir.",
+      "für unser Frühstück nghĩa là cho bữa sáng của chúng mình; unser nói sở hữu của wir. zu Hause là ở nhà. Milch haben wir schon zu Hause đưa Milch lên trước để nhấn mạnh sữa; người có sữa vẫn là wir.",
+      "Từ schon chỉ nói đã có rồi, tự nó không có nghĩa đủ dùng. Trong đoạn này, câu Wir brauchen keine Milch sau đó xác nhận không cần mua sữa. Đọc cả hai ý trước khi quyết định."
+    ],
+    "headers": [
+      "Người",
+      "Có",
+      "Cần"
+    ],
+    "rows": [
+      [
+        "ich",
+        "Ich habe Brot.",
+        "Ich brauche Brot."
+      ],
+      [
+        "du",
+        "Du hast Brot.",
+        "Du brauchst Brot."
+      ],
+      [
+        "wir",
+        "Wir haben Brot.",
+        "Wir brauchen Brot."
+      ]
+    ]
+  },
+  "market-read:1": {
+    "title": "Đếm đồ và chia phần cho hai người",
+    "paragraphs": [
+      "Một quả táo là ein Apfel; nhiều quả là Äpfel. Một quả lê là eine Birne; nhiều quả là Birnen. Học số nhiều cùng từ vì tiếng Đức không có một đuôi chung cho mọi danh từ.",
+      "für dich = cho cậu; für mich = cho tớ. Sau für, ich đổi thành mich và du đổi thành dich. Đây vẫn là cùng hai người, nhưng từ chỉ người đổi dạng theo vai trò trong câu.",
+      "einen für dich und einen für mich đang nói tiếp về táo: einen thay cho einen Apfel. Với lê: eine für dich und eine für mich thay cho eine Birne. Hai phần, mỗi người một quả, tức hai quả tổng cộng."
+    ],
+    "headers": [
+      "Một",
+      "Hai",
+      "Đơn vị khác"
+    ],
+    "rows": [
+      [
+        "ein Apfel",
+        "zwei Äpfel",
+        "zwei Kilo Äpfel = hai cân táo"
+      ],
+      [
+        "eine Birne",
+        "zwei Birnen",
+        "hai quả, không phải hai cân"
+      ],
+      [
+        "eine Flasche Milch",
+        "zwei Flaschen Milch",
+        "đếm chai sữa"
+      ]
+    ]
+  },
+  "market-read:2": {
+    "title": "Phủ định danh từ: chọn đuôi theo danh từ",
+    "paragraphs": [
+      "kein là cách nói không có/không cần một thứ khi câu khẳng định dùng ein hoặc không có mạo từ. Hãy tìm danh từ trước: Milch → keine Milch. Với món là đối tượng của haben/brauchen, dùng bảng dưới.",
+      "Nicht không thay thế kein trong mọi câu. Ich kaufe heute nicht phủ định việc mua hôm nay, còn Ich kaufe keine Milch phủ định món sữa. Hai câu cho hai thông tin khác nhau."
+    ],
+    "headers": [
+      "Danh từ",
+      "Khẳng định sau brauchen",
+      "Phủ định"
+    ],
+    "rows": [
+      [
+        "der Apfel",
+        "einen Apfel",
+        "keinen Apfel"
+      ],
+      [
+        "die Milch",
+        "Milch",
+        "keine Milch"
+      ],
+      [
+        "das Brot",
+        "Brot / ein Brot",
+        "kein Brot"
+      ],
+      [
+        "die Äpfel (nhiều)",
+        "Äpfel",
+        "keine Äpfel"
+      ]
+    ]
+  },
+  "market-read:4": {
+    "title": "Hiểu người bán và nhờ bạn",
+    "paragraphs": [
+      "Sonst noch etwas? là còn món nào nữa không? Nếu đã gọi đủ, trả lời Nein, danke. Das ist alles. = Không, cảm ơn. Thế là đủ rồi. Das ở đây thay cho toàn bộ đơn hàng, không phải nhãn giống trung.",
+      "Kannst du das bitte kaufen? nhờ người bạn mua giúp. kannst đã chia theo du; kaufen giữ dạng gốc ở cuối. Nếu hỏi người bán bằng Sie, dùng Haben Sie …?; với bạn dùng Hast du …?",
+      "Ich habe eine große Tasche dabei nghĩa là tớ có mang theo một chiếc túi lớn. große mô tả Tasche (túi); nhóm die đi với eine, tính từ trong cụm này nhận -e. Câu cho biết đã có túi để đựng đồ, nên không cần xin thêm Tüte của quầy."
+    ],
+    "headers": [],
+    "rows": []
+  },
+  "market-read:5": {
+    "title": "Hiểu lời rủ về nhà",
+    "paragraphs": [
+      "Jetzt gehen wir nach Hause und frühstücken nghĩa là giờ mình về nhà và ăn sáng. nach Hause là về nhà (hướng đi), khác zu Hause là ở nhà (vị trí). Hai hành động gehen và frühstücken cùng có chủ ngữ wir.",
+      "Kommst du mit? là cậu đi cùng không? mitkommen = đi cùng; khi chia ở câu hỏi này, kommst đứng đầu còn mit tách ra cuối. Trả lời Ja, gern! là nhận lời; Ich habe Hunger nghĩa là tớ đói. Hunger đi với haben trong cách nói này."
+    ],
+    "headers": [
+      "Câu kể",
+      "Nhấn mạnh thời điểm / món"
+    ],
+    "rows": [
+      [
+        "Wir haben zwei Äpfel.",
+        "Jetzt haben wir zwei Äpfel."
+      ],
+      [
+        "Wir haben schon Milch.",
+        "Milch haben wir schon."
+      ]
+    ]
+  },
+  "free-time:0": {
+    "title": "Động từ nói việc gì, gern nói có thích không",
+    "paragraphs": [
+      "Ich lese chỉ việc tớ đọc. Thêm gern thành Ich lese gern cho biết tớ thích đọc. Không dùng gern một mình thay cho một động từ: câu cần lese, höre hoặc gehe để nói hoạt động.",
+      "Was machst du gern? hỏi cậu thích làm gì: machen = làm; với du là machst. Trả lời bằng hoạt động cụ thể. lesen đổi nguyên âm ở du: liest; hören thì giữ nguyên âm: hörst.",
+      "Trong ghi chú lịch, Ich arbeite nghĩa là tớ làm việc, nên giờ đó không rảnh. arbeiten có gốc arbeit-; với du thêm -est thành arbeitest để dễ phát âm. Wir lesen zusammen im Café nghĩa là mình đọc cùng nhau ở quán."
+    ],
+    "headers": [
+      "Hoạt động",
+      "Tớ",
+      "Cậu"
+    ],
+    "rows": [
+      [
+        "đọc",
+        "ich lese",
+        "du liest"
+      ],
+      [
+        "nghe",
+        "ich höre",
+        "du hörst"
+      ],
+      [
+        "đi dạo",
+        "ich gehe spazieren",
+        "du gehst spazieren"
+      ],
+      [
+        "làm việc",
+        "ich arbeite",
+        "du arbeitest"
+      ]
+    ]
+  },
+  "free-time:1": {
+    "title": "Phân biệt không thích, không rảnh và nghỉ làm",
+    "paragraphs": [
+      "Đây là ba ý độc lập. Một người thích đọc vẫn có thể bận; người nghỉ làm vẫn có thể có việc riêng. Vì vậy hãy đọc cả câu sở thích lẫn câu lịch rảnh của từng bạn.",
+      "Zeit thuộc nhóm die. Trong Ich habe Zeit không có mạo từ; phủ định danh từ bằng keine: Ich habe keine Zeit. Còn Ich lese nicht gern phủ định sở thích với nicht gern."
+    ],
+    "headers": [
+      "Câu",
+      "Ý nghĩa"
+    ],
+    "rows": [
+      [
+        "Ich lese nicht gern.",
+        "Tớ không thích đọc."
+      ],
+      [
+        "Ich habe keine Zeit.",
+        "Tớ không có thời gian / không rảnh."
+      ],
+      [
+        "Ich habe frei.",
+        "Tớ được nghỉ làm."
+      ],
+      [
+        "Ich lese gern, aber ich habe keine Zeit.",
+        "Tớ thích đọc nhưng đang không rảnh."
+      ]
+    ]
+  },
+  "free-time:2": {
+    "title": "Động từ thứ hai nghĩa là vị trí nào?",
+    "paragraphs": [
+      "Vị trí thứ hai được tính theo thành phần ý nghĩa, không theo từng từ. Am Samstag gồm hai từ nhưng cùng làm một cụm chỉ ngày, chiếm vị trí đầu. Vì vậy Am Samstag | habe | ich | Zeit vẫn đặt habe thứ hai.",
+      "Ngày và giờ dùng hai giới từ khác nhau: am Freitag/Samstag/Sonntag, um 16/18 Uhr. Chọn đúng cả ngày lẫn giờ mới có một cuộc hẹn khớp với lịch hai người."
+    ],
+    "headers": [
+      "Vị trí 1",
+      "Động từ",
+      "Người / phần còn lại"
+    ],
+    "rows": [
+      [
+        "Ich",
+        "habe",
+        "am Samstag um 16 Uhr Zeit."
+      ],
+      [
+        "Am Samstag",
+        "habe",
+        "ich um 16 Uhr Zeit."
+      ],
+      [
+        "Um 16 Uhr",
+        "habe",
+        "ich am Samstag Zeit."
+      ]
+    ]
+  },
+  "free-time:3": {
+    "title": "Từ câu kể thành lời rủ",
+    "paragraphs": [
+      "Wir hören Musik là câu kể. Đưa hören lên đầu thành Hören wir Musik? để rủ cùng nghe nhạc. Chủ ngữ vẫn là wir nên động từ vẫn hören, không đổi thành hört.",
+      "Trong Wir treffen uns, wir là nhóm người gặp nhau, uns thể hiện nhau. Cụm im Park chỉ nơi hẹn: im = in dem, với der Park trong câu vị trí này. Bài căn hộ sẽ giải thích cách đổi mạo từ theo vị trí kỹ hơn."
+    ],
+    "headers": [
+      "Câu kể",
+      "Lời rủ",
+      "Có thể đáp"
+    ],
+    "rows": [
+      [
+        "Wir hören Musik.",
+        "Hören wir Musik?",
+        "Ja, gern!"
+      ],
+      [
+        "Wir gehen spazieren.",
+        "Gehen wir spazieren?",
+        "Gute Idee!"
+      ],
+      [
+        "Wir treffen uns am Samstag.",
+        "Treffen wir uns am Samstag?",
+        "Tut mir leid. Ich habe keine Zeit."
+      ]
+    ]
+  },
+  "home:0": {
+    "title": "Khi nào der, die, das? Bắt đầu từ nhãn của từ",
+    "paragraphs": [
+      "Mỗi danh từ tiếng Đức số ít thuộc một trong ba giống ngữ pháp. Giống là đặc điểm của từ, nên không thể nhìn đồ vật rồi luôn đoán ra: cái bàn không có giới tính nhưng từ Tisch thuộc giống đực. Khi học từ mới, ghi cả mạo từ và nghĩa.",
+      "Ở dạng cơ bản dùng làm chủ ngữ/gọi tên, mạo từ xác định là der, die, das theo bảng. Khi chưa biết nhãn, hãy xem từ điển hoặc nhãn mẫu trước; đây không phải câu đố dựa vào màu sắc, hình dáng hay người sở hữu.",
+      "Mạo từ xác định dùng khi người nói và người nghe biết đang nói món nào. Nếu giới thiệu một món chưa xác định, thường dùng ein/eine: Das ist ein Tisch. Sau đó nhắc lại chiếc bàn ấy: Der Tisch ist hier. Chữ Das đầu câu đầu nghĩa là “đây/đó”, không phải nhãn của Tisch."
+    ],
+    "headers": [
+      "Nhóm ngữ pháp",
+      "Nhãn xác định",
+      "Một món chưa xác định"
+    ],
+    "rows": [
+      [
+        "đực",
+        "der Tisch",
+        "ein Tisch"
+      ],
+      [
+        "cái",
+        "die Jacke",
+        "eine Jacke"
+      ],
+      [
+        "trung",
+        "das Sofa",
+        "ein Sofa"
+      ]
+    ]
+  },
+  "home:1": {
+    "title": "Có thể dùng manh mối, nhưng phải biết giới hạn",
+    "paragraphs": [
+      "Một số đuôi giúp đoán giống đáng tin cậy: hậu tố thu nhỏ -chen luôn cho danh từ giống trung, như das Brötchen. Nhiều danh từ có hậu tố -ung là giống cái, như die Wohnung. Đây là hậu tố tạo từ; không phải cứ thấy chuỗi chữ trùng ở cuối là áp dụng tùy ý.",
+      "Tisch, Jacke, Sofa là những nhãn mình học trực tiếp trong bài. Nếu quên, mở nhãn rồi nói lại cả cụm. Hãy coi der/die/das như một phần của từ cần nhớ, cùng với nghĩa và dạng số nhiều.",
+      "Giống của từ giữ nguyên, nhưng mạo từ có thể đổi dạng theo vai trò trong câu. die Küche ở nhãn vẫn thuộc giống cái khi đi vào cụm in der Küche. Mình sẽ xem lý do ở thẻ vị trí trước khi mở game."
+    ],
+    "headers": [],
+    "rows": []
+  },
+  "home:2": {
+    "title": "Chọn chủ sở hữu trước, rồi mới chọn đuôi",
+    "paragraphs": [
+      "Kapi nói đồ của mình thì dùng mein-. Lumi nói với Kapi về món đó thì dùng dein-. Sau đó chọn đuôi theo danh từ và vai trò của nó trong câu; bảng này chỉ áp dụng cho mẫu Das ist / Das sind đang học.",
+      "Mạo từ sở hữu thay chỗ der/die/das trong các mẫu này: mein Tisch, không phải der mein Tisch. Người nam hay nữ đều có thể nói meine Jacke vì -e đi theo Jacke, không theo người sở hữu."
+    ],
+    "headers": [
+      "Nhãn danh từ",
+      "Kapi nói đồ của mình",
+      "Lumi nói với Kapi"
+    ],
+    "rows": [
+      [
+        "der Tisch",
+        "mein Tisch",
+        "dein Tisch"
+      ],
+      [
+        "die Jacke",
+        "meine Jacke",
+        "deine Jacke"
+      ],
+      [
+        "das Sofa",
+        "mein Sofa",
+        "dein Sofa"
+      ],
+      [
+        "die Bücher (nhiều)",
+        "meine Bücher",
+        "deine Bücher"
+      ]
+    ]
+  },
+  "home:3": {
+    "title": "die có hai vai trò ở dạng cơ bản",
+    "paragraphs": [
+      "die Jacke là một chiếc áo vì Jacke là danh từ giống cái số ít. die Bücher là nhiều quyển sách vì mọi nhóm dùng die ở số nhiều trong dạng cơ bản. Do đó phải nhìn cả danh từ và ngữ cảnh, không chỉ thấy die rồi kết luận nhiều.",
+      "Số nhiều có thể thêm đuôi, đổi nguyên âm hoặc không đổi. Với Schlüssel, dấu hiệu mạo từ và ngữ cảnh cho biết một hay nhiều; câu nói số nhiều dùng sind thay vì ist."
+    ],
+    "headers": [
+      "Số ít",
+      "Số nhiều",
+      "Câu về nhiều món"
+    ],
+    "rows": [
+      [
+        "das Buch",
+        "die Bücher",
+        "Hier sind meine Bücher."
+      ],
+      [
+        "die Jacke",
+        "die Jacken",
+        "Hier sind die Jacken."
+      ],
+      [
+        "der Schlüssel",
+        "die Schlüssel",
+        "Hier sind zwei Schlüssel."
+      ]
+    ]
+  },
+  "home:5": {
+    "title": "Giống của từ và cách trong câu là hai việc khác nhau",
+    "paragraphs": [
+      "Giống là nhóm từ đã học: Küche thuộc nhóm die. Cách (Kasus) là dạng mà từ nhận theo vai trò và cấu trúc câu. Với in/auf khi nói vị trí đang ở đâu (Wo?), mình dùng Dativ. Vì vậy die Küche thành in der Küche; Küche không đổi sang giống đực.",
+      "Bảng dưới là những vị trí cần cho game. dem xuất hiện với cả nhóm der và das ở Dativ. in dem thường gộp thành im; in der không gộp thành im.",
+      "Schau in die Tasche! yêu cầu nhìn vào trong túi, có hướng vào, nên dùng Akkusativ in die Tasche. Không phải cứ có động từ chuyển động là dùng Akkusativ: cần phân biệt vị trí với hướng/đích mà cụm in/auf diễn tả.",
+      "Trong cụm an deiner Jacke (trên/gắn ở áo của cậu), an diễn tả vị trí nên dùng Dativ: deine → deiner. Trong in der linken Tasche (trong túi trái), linken là dạng tính từ chỉ phía trái khi bổ nghĩa Tasche sau der ở cụm này. Hai cụm giúp xác định đúng chiếc túi; không phải túi xách rời."
+    ],
+    "headers": [
+      "Nhãn cơ bản",
+      "Vị trí Wo?",
+      "Nghĩa"
+    ],
+    "rows": [
+      [
+        "die Küche",
+        "in der Küche",
+        "ở trong bếp"
+      ],
+      [
+        "das Wohnzimmer",
+        "im Wohnzimmer",
+        "ở phòng khách"
+      ],
+      [
+        "der Flur",
+        "im Flur",
+        "ở hành lang"
+      ],
+      [
+        "der Tisch",
+        "auf dem Tisch",
+        "ở trên bàn"
+      ],
+      [
+        "das Sofa",
+        "auf dem Sofa",
+        "ở trên sofa"
+      ]
+    ]
+  },
+  "home:6": {
+    "title": "Nhận ra món được tìm và đọc lời chỉ dẫn",
+    "paragraphs": [
+      "Mein Schlüssel ist hier nói về chìa khóa: Schlüssel là chủ ngữ. Ich suche meinen Schlüssel nói về việc tìm: ich là người tìm, Schlüssel là đối tượng được tìm. suchen cần đối tượng trực tiếp ở Akkusativ; với nhóm der, mein đổi thành meinen.",
+      "Khi đã rõ đang nhắc đồ gì, dùng er/sie/es thay cho danh từ theo giống: der Zettel → er, die Jacke → sie, das Buch → es. Er ist auf dem Tisch trong ghi chú nói mẩu giấy trên bàn, không phải một người đàn ông.",
+      "Lies den Zettel! = Đọc mẩu giấy nhé! Schau rechts! = Nhìn bên phải nhé! Đây là lời chỉ dẫn trực tiếp cho du, gọi là mệnh lệnh. lesen có dạng đặc biệt Lies; schauen dùng Schau. Zettel là món được đọc nên der đổi thành den ở Akkusativ.",
+      "Hilfst du mir bitte? = Cậu giúp tớ nhé? helfen đổi thành hilfst với du; mir là dạng của ich được dùng với helfen (Dativ). Đây là cấu trúc của helfen, không áp dụng quy tắc “mọi đối tượng đều Akkusativ”."
+    ],
+    "headers": [
+      "Nhãn",
+      "Trong câu tìm đồ",
+      "Thay bằng đại từ"
+    ],
+    "rows": [
+      [
+        "der Schlüssel",
+        "Ich suche meinen Schlüssel.",
+        "er"
+      ],
+      [
+        "die Jacke",
+        "Ich suche meine Jacke.",
+        "sie"
+      ],
+      [
+        "das Buch",
+        "Ich suche mein Buch.",
+        "es"
+      ],
+      [
+        "die Bücher (nhiều)",
+        "Ich suche meine Bücher.",
+        "sie (nhiều)"
+      ]
+    ]
+  }
+};
+function teach(card,id,index,formatDe=esc){
+ const f=foundations[id+':'+index],more=Array.isArray(card.more)?card.more:card.more?.paragraphs||[];
+ const foundation=f?`<section class="a1-foundation"><h5>${esc(f.title)}</h5>${f.paragraphs.map(t=>`<p>${esc(t)}</p>`).join('')}${f.rows.length?`<div class="a1-grammar-table-wrap" role="region" aria-label="${esc(f.title)}" tabindex="0"><table class="a1-grammar-table"><caption>Bảng đối chiếu để dùng câu</caption><thead><tr>${f.headers.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${f.rows.map(row=>`<tr>${row.map((cell,i)=>i===0?`<th scope="row">${esc(cell)}</th>`:`<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}</section>`:'';
+ return `<section class="a1-grammar-lesson" data-grammar-lesson="${esc(id)}" data-grammar-card="${index}" aria-label="Giải thích trước khi luyện"><p class="a1-grammar-heading">Hiểu trước khi thực hành</p>${scene(card)}${foundation}<section class="a1-grammar-examples"><h5>Câu mẫu trong tình huống</h5><dl>${card.pairs.map(([de,vi])=>`<dt lang="de">${formatDe(de)}</dt><dd>${esc(vi)}</dd>`).join('')}</dl></section><section class="a1-intro-note" aria-label="Hiểu cách dùng"><h5>Vì sao dùng như vậy?</h5>${card.tips.map(t=>`<p>${esc(t)}</p>`).join('')}</section>${more.length?`<section class="a1-intro-more"><h5>${esc(Array.isArray(card.more)?'Nối lại để hiểu rõ hơn':card.more.title)}</h5>${more.map(t=>`<p>${esc(t)}</p>`).join('')}</section>`:''}</section>`;
+}
 const GUIDED_KEY='kapi.a1.guided.v1';
 let guided={};try{const raw=JSON.parse(localStorage.getItem(GUIDED_KEY));if(raw&&typeof raw==='object'&&!Array.isArray(raw))guided=raw;}catch{}
 function units(id,index){return [guidedLessons[id][index],...(guidedExtra[id+':'+index]||[])];}
@@ -1169,7 +2029,7 @@ if(s.step===0)body=`<h5>Kapi muốn nói điều gì?</h5><p class="a1-guide-mod
 if(s.step===1)body=`<h5>Một điểm để dùng được câu</h5><p class="a1-guide-model" lang="de">${esc(u[0])}</p><p>${esc(u[2])}</p>`;
 if(s.step===2)body=`<h5>${esc(u[3])}</h5><p>Bấm các mảnh theo thứ tự. Bấm mảnh trong câu để lấy lại; không cần kéo thả.</p><div class="a1-built-sentence" aria-label="Câu đang ghép" lang="de">${s.picks.length?s.picks.map((n,i)=>button(esc(t[n]),`data-guide-remove="${i}" aria-label="Lấy lại ${esc(t[n])}"`)).join(''):'Câu của cậu sẽ hiện ở đây.'}</div><div class="a1-word-bank" aria-label="Các mảnh câu" lang="de">${order.map(n=>button(esc(t[n]),`data-guide-token="${n}"`,s.picks.includes(n))).join('')}</div>${button('Kiểm tra câu','data-guide-check')}${button('Ghép lại','data-guide-clear')}${button('Xem câu mẫu','data-guide-answer')}<p role="status" data-guide-feedback>${esc(s.note)}</p>${s.answerShown?`<p lang="de">Câu mẫu: ${esc(u[4])}</p><p>${esc(u[2])}</p>`:''}`;
 if(s.step===3)body=`<h5>Thử dùng cho mình</h5><p>${esc(u[5])}</p><label>Câu nháp của cậu (không bắt buộc)<textarea data-guide-draft maxlength="500" rows="3" placeholder="Cậu có thể viết hoặc tự nói thành tiếng.">${esc(s.draft)}</textarea></label><p>Đây là lượt tự luyện, chưa được chấm đúng/sai. Đọc lại: câu đã nói đúng ý mình chưa? Người và động từ có đi cùng nhau không?</p><details><summary>Đối chiếu với câu mẫu</summary><p lang="de">${esc(u[4])}</p><p>${esc(u[2])}</p></details>`;
-return `<section class="a1-guided" data-guide-id="${esc(id)}" data-guide-index="${index}"><p class="a1-guide-progress">Điểm nhỏ ${s.unit+1}/${list.length} · Bước ${s.step+1}/4</p><nav aria-label="Các bước nhỏ">${names.map((name,n)=>button(name,`data-guide-step="${n}" ${s.step===n?'aria-current="step"':''}`)).join('')}</nav>${body}<p role="status" data-guide-storage></p><div class="a1-guide-controls">${button('Lùi một bước','data-guide-prev',s.step===0&&s.unit===0)}${s.step<3?button('Bước tiếp','data-guide-next'):s.unit<list.length-1?button('Điểm nhỏ tiếp theo','data-guide-next'):'<p>Đã tới cuối phần hướng dẫn này. Cậu có thể xem lại hoặc chuyển thẻ tiếp bên dưới.</p>'}</div></section>`;}
+return `<section class="a1-guided" data-guide-id="${esc(id)}" data-guide-index="${index}"><h5>Luyện từng bước với mẫu vừa học</h5><p class="a1-guide-progress">Điểm nhỏ ${s.unit+1}/${list.length} · Bước ${s.step+1}/4</p><nav aria-label="Các bước nhỏ">${names.map((name,n)=>button(name,`data-guide-step="${n}" ${s.step===n?'aria-current="step"':''}`)).join('')}</nav>${body}<p role="status" data-guide-storage></p><div class="a1-guide-controls">${button('Lùi một bước','data-guide-prev',s.step===0&&s.unit===0)}${s.step<3?button('Bước tiếp','data-guide-next'):s.unit<list.length-1?button('Điểm nhỏ tiếp theo','data-guide-next'):'<p>Đã tới cuối phần hướng dẫn này. Cậu có thể xem lại hoặc chuyển thẻ tiếp bên dưới.</p>'}</div></section>`;}
 document.addEventListener('input',e=>{if(!e.target.matches('[data-guide-draft]'))return;const box=e.target.closest('[data-guide-id]'),id=box.dataset.guideId,i=Number(box.dataset.guideIndex),s=readGuide(id,i);s.draft=e.target.value.slice(0,500);s.drafts[s.unit]=s.draft;box.querySelector('[data-guide-storage]').textContent=persistGuide(id,i,s);});
 document.addEventListener('click',e=>{const b=e.target.closest('button'),box=b?.closest('[data-guide-id]');if(!box)return;const id=box.dataset.guideId,i=Number(box.dataset.guideIndex);if(!guidedLessons[id]?.[i])return;const s=readGuide(id,i),list=units(id,i),u=list[s.unit],t=tokens(u),d=b.dataset;let focus='[data-guide-next]';
 if(d.guideStep!==undefined){s.step=Number(d.guideStep);focus=`[data-guide-step="${s.step}"]`;}
@@ -1183,5 +2043,5 @@ else if('guideCheck'in d){const words=s.picks.map(n=>t[n]),correct=words.join(' 
 else return;
 const warning=persistGuide(id,i,s);box.outerHTML=guide(id,i,s);const current=document.querySelector(`[data-guide-id="${id}"][data-guide-index="${i}"]`);current.querySelector('[data-guide-storage]').textContent=warning;(current.querySelector(focus)||current.querySelector('[data-guide-step]'))?.focus?.();});
 
-window.KapiA1Grammar={enhance,scene,check,shelf,guide};
+window.KapiA1Grammar={enhance,scene,check,shelf,guide,teach};
 })();
