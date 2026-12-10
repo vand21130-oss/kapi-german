@@ -88,3 +88,19 @@
 .a1-grammar-reference {margin-top:1.3rem;padding:.75rem;border-top:1px dashed #ac956b;}
 .a1-grammar-reference>summary {cursor:pointer;font-weight:650;min-height:44px;}
 @media(max-width:500px){.a1-guided{padding:.75rem}.a1-guided nav button{flex:1 1 40%;}.a1-guide-model{font-size:1.15rem;padding:.5rem}.a1-guide-controls button{flex:1}}
+
+/* Essential grammar stays visible before every practice block. */
+.a1-grammar-lesson {text-align:left;line-height:1.8;overflow-wrap:break-word;}
+.a1-grammar-heading {font-weight:750;color:#49603a;border-bottom:2px solid #b9c98b;padding-bottom:.55rem;}
+.a1-grammar-lesson h5 {font-size:1.15rem;line-height:1.5;margin:1rem 0 .6rem;}
+.a1-grammar-lesson p {margin:.8rem 0;}
+.a1-foundation {padding:1rem;background:#f4edd7;border-left:4px solid #b49b6c;border-radius:.7rem;margin:1rem 0;}
+.a1-grammar-table-wrap {max-width:100%;overflow-x:auto;margin:1rem 0;}
+.a1-grammar-table {border-collapse:collapse;width:100%;font-size:1rem;text-align:left;}
+.a1-grammar-table caption {text-align:left;font-weight:650;margin-bottom:.5rem;}
+.a1-grammar-table th,.a1-grammar-table td {border:1px solid #b7b990;padding:.65rem;vertical-align:top;}
+.a1-grammar-table thead {background:#e2e9cd;}
+.a1-grammar-table tbody th {background:#f7efda;font-weight:600;}
+.a1-grammar-table td {background:#fffdf3;}
+.a1-grammar-lesson .a1-intro-more {border-top:1px dashed #ad956f;padding:.8rem 0;}
+@media(max-width:500px){.a1-foundation{padding:.75rem}.a1-grammar-table th,.a1-grammar-table td{padding:.45rem;min-width:6rem}.a1-grammar-table{font-size:.95rem}}
